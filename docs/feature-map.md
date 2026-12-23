@@ -1,0 +1,27 @@
+# Feature map
+
+F01–F06 first. F13–F15 cross-cutting. F22 research, F23 deferred. All other features planned.
+
+- [ ] [F01 — Storage and permissions](features/F01.md)
+- [ ] [F02 — Sandboxed runtime](features/F02.md)
+- [ ] [F03 — Raw import](features/F03.md)
+- [ ] [F04 — Generic block](features/F04.md)
+- [ ] [F05 — Minimal editor](features/F05.md)
+- [ ] [F06 — Compatibility corpus](features/F06.md)
+- [ ] [F07 — Attribute schemas](features/F07.md)
+- [ ] [F08 — Library selection](features/F08.md)
+- [ ] [F09 — Revisions and restoration](features/F09.md)
+- [ ] [F10 — Theme bridge](features/F10.md)
+- [ ] [F11 — Package import/export](features/F11.md)
+- [ ] [F12 — CodePen import](features/F12.md)
+- [ ] [F13 — Licensing and provenance](features/F13.md)
+- [ ] [F14 — Server abilities](features/F14.md)
+- [ ] [F15 — Client abilities](features/F15.md)
+- [ ] [F16 — Authoring skill](features/F16.md)
+- [ ] [F17 — Conversational authoring](features/F17.md)
+- [ ] [F18 — Usage tracking](features/F18.md)
+- [ ] [F19 — Schema compatibility warnings](features/F19.md)
+- [ ] [F20 — Candidate preview and publishing](features/F20.md)
+- [ ] [F21 — Block variations](features/F21.md)
+- [ ] [F22 — Block Bindings](features/F22.md)
+- [ ] [F23 — Shared directory](features/F23.md)

@@ -1,0 +1,3 @@
+# Artefacts
+
+Investigate Simon Willison HTML tools (https://github.com/simonw/tools), Awesome Claude Artifacts (https://awesomeclaudeartifacts.com), Artifact Shelf, Open Artifacts/Coda0, Telex and the proposed W3C PortableWeb format. Prior discussion identified overlap in portable HTML, manifests, capabilities, host theme and lifecycle. Verify project existence, maturity, format and licences independently. Prefer web standards, JSON Schema, SPDX and existing conventions over bespoke equivalents. No dependency on emerging specifications. External agents can package existing applications; no additional host runtime required.

@@ -1,7 +1,7 @@
 # Agent instructions
 
-Build a native WordPress plugin for portable, sandboxed frontend experiences. Start every task with `docs/feature-map.md`, then read only the relevant feature contract and engineering conventions. Consult architecture and decision records when changing boundaries; consult `research/` only when relevant. Research is not a requirement.
+Build a native WordPress plugin for portable sandboxed frontend experiences. Start with docs/feature-map.md and read relevant feature contracts and docs/conventions.md. Consult docs/architecture.md for boundaries and research/ only when relevant. Research is not a requirement.
 
-Use WordPress APIs, WPCS, PHPStan, WordPress ESLint and Stylelint. Keep UI, abilities and shared services separate. Never weaken checks or sandbox restrictions to pass tests. Treat imported/generated code as untrusted; never execute it as PHP or in the host DOM. Preserve licence notices and provenance. Keep changes focused, map tests to behavioural contract IDs, update feature status only with evidence, and report failed or unrun checks. Use PRs with concise pinned status summaries linking to evidence. Do not auto-merge without explicit repository policy.
+Use WordPress APIs and strict quality gates. Keep UI, abilities and services separate. Never weaken tests or security restrictions. Treat generated/imported code as untrusted; never execute as PHP or in host DOM. Preserve licences and provenance. Map tests to contract IDs, update status only with evidence, report unrun checks. Use focused PRs and concise pinned status summaries. No auto-merge without explicit policy.
 
-First milestone: storage, isolated runtime, raw import, minimal editor, generic block, compatibility tests. No external hosting or build service for experiences unless evidence justifies it.
+First milestone F01–F06; no external hosting or experience build service unless evidence justifies it.

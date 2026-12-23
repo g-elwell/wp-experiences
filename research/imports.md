@@ -1,0 +1,3 @@
+# Imports and licensing
+
+Start with standalone HTML and separate CSS/JS, then CodePen ZIP dist output and portable packages. Preserve original source, copyright, licence texts, dependency notices, source URL and modification provenance. Public CodePen MIT policy is a research lead; verify current terms and third-party assets. Unknown licence is not permission. SPDX identifiers do not replace notices. AI edits must not erase provenance. Test ten independently authored licensed apps across calculators, charts, games, editorial, animations and utilities; measure raw compatibility before conversion. AI can extract attributes, adapt styles and replace unsupported APIs.
