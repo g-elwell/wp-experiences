@@ -1,0 +1,17 @@
+{
+  "name": "wp-experiences",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint:js": "wp-scripts lint-js",
+    "lint:css": "wp-scripts lint-style",
+    "test:unit": "wp-scripts test-unit-js",
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "env": "wp-env"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.0.0",
+    "@wordpress/env": "^10.0.0"
+  }
+}
