@@ -36,3 +36,27 @@ function register_experience_post_type(): void {
 		)
 	);
 }
+
+/**
+ * Grant experience management capabilities to administrators on activation.
+ *
+ * @return void
+ */
+function grant_experience_capabilities(): void {
+	$role = get_role( 'administrator' );
+	if ( ! $role ) {
+		return;
+	}
+
+	register_experience_post_type();
+	$post_type = get_post_type_object( 'wpex_experience' );
+	if ( ! $post_type ) {
+		return;
+	}
+
+	foreach ( (array) $post_type->cap as $capability ) {
+		if ( is_string( $capability ) && str_ends_with( $capability, '_wpex_experiences' ) ) {
+			$role->add_cap( $capability );
+		}
+	}
+}
