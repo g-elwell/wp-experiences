@@ -17,7 +17,7 @@ namespace WPExperiences;
  */
 function register_experience_post_type(): void {
 	register_post_type(
-		'wp_experience',
+		'wpex_experience',
 		array(
 			'labels'              => array(
 				'name'          => __( 'Experiences', 'wp-experiences' ),
@@ -31,7 +31,7 @@ function register_experience_post_type(): void {
 			'rewrite'             => false,
 			'query_var'           => false,
 			'supports'            => array( 'title', 'revisions', 'custom-fields' ),
-			'capability_type'     => array( 'wp_experience', 'wp_experiences' ),
+			'capability_type'     => array( 'wpex_experience', 'wpex_experiences' ),
 			'map_meta_cap'        => true,
 		)
 	);
