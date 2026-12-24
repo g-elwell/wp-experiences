@@ -7,19 +7,7 @@
 
 namespace WPExperiences\Tests;
 
-/**
- * Assert a storage behaviour.
- *
- * @param bool   $condition Assertion result.
- * @param string $message   Contract description.
- * @throws \RuntimeException When an assertion fails.
- * @return void
- */
-function check( bool $condition, string $message ): void {
-	if ( ! $condition ) {
-		throw new \RuntimeException( esc_html( $message ) );
-	}
-}
+require_once __DIR__ . '/assertions.php';
 
 $experience_type = get_post_type_object( 'wpex_experience' );
 check( null !== $experience_type && ! $experience_type->public && ! $experience_type->show_in_rest, 'F01-B01: private definition' );

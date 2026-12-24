@@ -37,3 +37,7 @@ jobs:
       - run: npx wp-env start
       - run: npx wp-env run tests-cli wp plugin activate wp-experiences
       - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/storage.php
+      - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/drafts.php
+      - run: npx wp-env run tests-cli wp user create wpex-editor wpex-editor@example.test --role=editor --user_pass=wpex-test-password
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config=tests/browser/authoring.config.js
