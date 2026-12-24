@@ -24,6 +24,25 @@ function register_experience_menu(): void {
 }
 
 /**
+ * Enqueue the runtime and example-only preview on the Experiences screen.
+ *
+ * @param string $hook_suffix Current admin screen.
+ * @return void
+ */
+function enqueue_experience_preview( string $hook_suffix ): void {
+	if ( 'toplevel_page_wpex-experiences' !== $hook_suffix || ! current_user_can( 'edit_wpex_experiences' ) ) {
+		return;
+	}
+
+	$plugin = dirname( __DIR__ ) . '/experiences.php';
+	$build  = dirname( __DIR__ ) . '/build/index.js';
+	if ( ! is_file( $build ) ) {
+		return;
+	}
+	wp_enqueue_script( 'wpex-admin-preview', plugins_url( 'build/index.js', $plugin ), array(), (string) filemtime( $build ), true );
+}
+
+/**
  * Get the editor URL.
  *
  * @param int $post_id Experience ID or zero for a new draft.
@@ -84,7 +103,7 @@ function render_experience_editor(): void {
 			<?php endforeach; ?>
 		</ul>
 		<h2><?php echo $post_id ? esc_html__( 'Edit draft', 'wp-experiences' ) : esc_html__( 'Create draft', 'wp-experiences' ); ?></h2>
-		<p><?php esc_html_e( 'Paste self-contained HTML with inline CSS and JavaScript. Source is saved as a draft, never executed or published.', 'wp-experiences' ); ?></p>
+		<p><?php esc_html_e( 'Paste self-contained HTML with inline CSS and JavaScript, or insert the bundled calculator example. Saving a draft does not execute or publish its source.', 'wp-experiences' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="wpex_save_draft">
 			<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
@@ -93,9 +112,22 @@ function render_experience_editor(): void {
 			<input type="text" class="regular-text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
 			<p><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></p>
 			<textarea id="wpex-html" name="wpex_html" class="large-text code" rows="20" required><?php echo esc_textarea( "\n" . $html ); ?></textarea>
+			<div id="wpex-preview-controls"
+				data-unavailable="<?php esc_attr_e( 'Interactive preview is available only for the unmodified bundled example.', 'wp-experiences' ); ?>"
+				data-ready="<?php esc_attr_e( 'The bundled example is ready to preview.', 'wp-experiences' ); ?>"
+				data-open="<?php esc_attr_e( 'Previewing the example without saving your draft.', 'wp-experiences' ); ?>"
+				data-error="<?php esc_attr_e( 'The example preview could not start.', 'wp-experiences' ); ?>"
+				data-frame-title="<?php esc_attr_e( 'Experience example preview', 'wp-experiences' ); ?>">
+				<p>
+					<button type="button" class="button" id="wpex-insert-example" disabled><?php esc_html_e( 'Insert calculator example', 'wp-experiences' ); ?></button>
+					<button type="button" class="button" id="wpex-preview-example" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Preview example', 'wp-experiences' ); ?></button>
+					<button type="button" class="button" id="wpex-close-preview" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Close preview', 'wp-experiences' ); ?></button>
+				</p>
+				<p id="wpex-preview-status" role="status"><?php esc_html_e( 'Interactive preview is available only for the unmodified bundled example.', 'wp-experiences' ); ?></p>
+				<div id="wpex-preview-viewport" hidden></div>
+			</div>
 			<?php submit_button( __( 'Save draft', 'wp-experiences' ) ); ?>
 		</form>
-		<p><?php esc_html_e( 'Interactive preview is unavailable until runtime isolation is verified.', 'wp-experiences' ); ?></p>
 	</div>
 	<?php
 }

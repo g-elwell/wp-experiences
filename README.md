@@ -13,7 +13,7 @@
 
 [![Quality](https://github.com/g-elwell/wp-experiences/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/g-elwell/wp-experiences/actions/workflows/quality.yml)
 
-> **Early development preview.** Draft authoring is available. Interactive preview, publication and embedding are not yet enabled. Do not install on production sites.
+> **Early development preview.** Draft authoring and interactive preview of the bundled calculator are available. General-purpose preview, publication and embedding are not yet enabled. Do not install on production sites.
 
 ## What is an Experience?
 
@@ -33,9 +33,10 @@ The first slice is intentionally small:
 
 - Create a draft from self-contained HTML with inline CSS and JavaScript in **Experiences**.
 - Save, reopen and edit source in a private WordPress library.
-- Preserve source as text without executing it in the WordPress admin.
+- Preserve imported or edited source as text without executing it in the WordPress admin.
+- Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Editing the example closes and disables preview.
 
-The next milestone is isolated interactive preview, followed by explicit publication and insertion through a generic Gutenberg block. Authoring and public execution are deliberately separate: arbitrary code execution will not be enabled until the [runtime security gate](docs/demo-milestone.md#security-gate) has been met.
+The next milestone is general-purpose isolated interactive preview, followed by explicit publication and insertion through a generic Gutenberg block. Authoring and public execution are deliberately separate: arbitrary code execution will not be enabled until the [runtime security gate](docs/demo-milestone.md#security-gate) has been met.
 
 ## Try in WordPress Playground
 
@@ -45,7 +46,7 @@ A disposable Playground site can run WordPress Experiences without Docker or a W
 
 1. Download **wp-experiences.zip** and **playground.zip** from the [latest published build](https://github.com/g-elwell/wp-experiences/tree/playground-build) (available after the first successful main build).
 2. Open [WordPress Playground](https://playground.wordpress.net/). In WordPress admin, go to **Plugins → Add New Plugin → Upload Plugin**, upload `wp-experiences.zip` and activate it.
-3. Open **Experiences** in the sidebar. Paste your own HTML, save a draft, then reopen it.
+3. Open **Experiences** in the sidebar. Enter a title, select **Insert calculator example**, then **Preview example**. Save the draft, reopen it and preview again. You can also paste and save your own HTML as inert source.
 
 For the complete preconfigured demo (including an example draft), run the downloaded Blueprint locally with Node.js:
 

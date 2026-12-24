@@ -21,4 +21,5 @@ add_action( 'init', 'WPExperiences\\register_experience_post_type' );
 register_activation_hook( __FILE__, 'WPExperiences\\grant_experience_capabilities' );
 
 add_action( 'admin_menu', 'WPExperiences\\register_experience_menu' );
+add_action( 'admin_enqueue_scripts', 'WPExperiences\\enqueue_experience_preview' );
 add_action( 'admin_post_wpex_save_draft', 'WPExperiences\\handle_experience_draft_save' );

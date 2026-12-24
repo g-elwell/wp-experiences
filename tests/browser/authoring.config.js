@@ -4,5 +4,10 @@ module.exports = defineConfig( {
 	testDir: '.',
 	testMatch: 'authoring.spec.js',
 	use: { baseURL: 'http://localhost:8889' },
-	projects: [ { name: 'chromium', use: { browserName: 'chromium' } } ],
+	workers: 1,
+	projects: [
+		{ name: 'chromium', use: { browserName: 'chromium' } },
+		{ name: 'firefox', use: { browserName: 'firefox' } },
+		{ name: 'webkit', use: { browserName: 'webkit' } },
+	],
 } );
