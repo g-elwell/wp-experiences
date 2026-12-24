@@ -78,7 +78,7 @@ function render_experience_editor(): void {
 		<h2><?php esc_html_e( 'Recent drafts', 'wp-experiences' ); ?></h2>
 		<ul>
 			<?php foreach ( $drafts as $draft_id ) : ?>
-				<?php if ( is_int( $draft_id ) && can_edit_experience_draft( $draft_id ) ) : ?>
+				<?php if ( can_edit_experience_draft( $draft_id ) ) : ?>
 					<li><a href="<?php echo esc_url( experience_editor_url( $draft_id ) ); ?>"><?php echo esc_html( get_the_title( $draft_id ) ); ?></a></li>
 				<?php endif; ?>
 			<?php endforeach; ?>

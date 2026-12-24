@@ -60,9 +60,6 @@ function save_experience_draft( int $post_id, string $title, string $html ): int
 		if ( is_wp_error( $created ) ) {
 			return $created;
 		}
-		if ( $created <= 0 ) {
-			return new \WP_Error( 'wpex_create_failed', __( 'Could not create experience draft.', 'wp-experiences' ) );
-		}
 		$post_id = $created;
 	}
 
@@ -82,7 +79,7 @@ function save_experience_draft( int $post_id, string $title, string $html ): int
 			),
 			true
 		);
-		if ( is_wp_error( $updated ) || $updated <= 0 ) {
+		if ( is_wp_error( $updated ) ) {
 			return new \WP_Error( 'wpex_title_failed', __( 'Source saved, but the title could not be updated.', 'wp-experiences' ) );
 		}
 	}
