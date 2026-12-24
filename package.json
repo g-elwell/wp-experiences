@@ -6,8 +6,8 @@
     "lint:js": "wp-scripts lint-js",
     "lint:css": "wp-scripts lint-style",
     "test:unit": "wp-scripts test-unit-js",
-    "build": "wp-scripts build",
-    "start": "wp-scripts start",
+    "build": "wp-scripts build src/index.js src/block-editor.js src/view.js",
+    "start": "wp-scripts start src/index.js src/block-editor.js src/view.js",
     "env": "wp-env"
   },
   "devDependencies": {

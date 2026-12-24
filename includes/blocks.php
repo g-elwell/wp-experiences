@@ -1,0 +1,85 @@
+<?php
+/**
+ * Register and render the generic Experience block.
+ *
+ * @package WPExperiences
+ */
+
+namespace WPExperiences;
+
+/**
+ * Register the block and its independent editor/runtime assets.
+ *
+ * @return void
+ */
+function register_experience_block(): void {
+	$plugin = dirname( __DIR__ ) . '/experiences.php';
+	$editor = dirname( __DIR__ ) . '/build/block-editor.js';
+	$view   = dirname( __DIR__ ) . '/build/view.js';
+
+	if ( ! is_file( $editor ) || ! is_file( $view ) ) {
+		return;
+	}
+
+	wp_register_script(
+		'wpex-block-editor',
+		plugins_url( 'build/block-editor.js', $plugin ),
+		array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n' ),
+		(string) filemtime( $editor ),
+		true
+	);
+	wp_register_script( 'wpex-block-view', plugins_url( 'build/view.js', $plugin ), array(), (string) filemtime( $view ), true );
+
+	register_block_type( __DIR__ . '/blocks/experience', array( 'render_callback' => __NAMESPACE__ . '\\render_experience_block' ) );
+
+	wp_set_script_translations( 'wpex-block-editor', 'wp-experiences' );
+}
+
+/**
+ * Provide only published identities/titles to the authenticated editor.
+ *
+ * @return void
+ */
+function enqueue_experience_block_choices(): void {
+	if ( ! current_user_can( 'edit_posts' ) && ! current_user_can( 'edit_pages' ) ) {
+		return;
+	}
+
+	$choices = wp_json_encode( list_published_experiences(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+	if ( false !== $choices ) {
+		wp_add_inline_script( 'wpex-block-editor', 'window.wpexPublishedExperiences = ' . $choices . ';', 'before' );
+	}
+}
+
+/**
+ * Render a stable released Experience. Candidate source is never rendered.
+ *
+ * @param array<string,mixed> $attributes Block attributes.
+ * @return string
+ */
+function render_experience_block( array $attributes ): string {
+	$id = $attributes['experienceId'] ?? 0;
+	if ( ! is_int( $id ) || $id <= 0 ) {
+		return '';
+	}
+
+	$release = get_experience_release( $id );
+	if ( null === $release ) {
+		return '';
+	}
+
+	// The browser mounts only the packaged example identified by this marker,
+	// never HTML supplied by a post, attribute, or candidate draft.
+	$wrapper = get_block_wrapper_attributes(
+		array(
+			'data-wpex-example' => $release['example'],
+			'data-wpex-title'   => $release['title'],
+		)
+	);
+
+	return sprintf(
+		'<div %1$s><p class="wpex-runtime-fallback">%2$s</p></div>',
+		$wrapper,
+		esc_html__( 'JavaScript is required to view this interactive experience.', 'wp-experiences' )
+	);
+}

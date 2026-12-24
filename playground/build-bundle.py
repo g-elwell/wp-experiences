@@ -25,8 +25,16 @@ def build():
         'includes/admin.php',
         'includes/drafts.php',
         'includes/storage.php',
+        'includes/releases.php',
+        'includes/blocks.php',
+        'includes/blocks/experience/block.json',
+        'includes/examples/discount-calculator.json',
         'build/index.js',
         'build/index.asset.php',
+        'build/block-editor.js',
+        'build/block-editor.asset.php',
+        'build/view.js',
+        'build/view.asset.php',
     }
     relative = {p.relative_to(ROOT).as_posix() for p in files}
     if not required <= relative:

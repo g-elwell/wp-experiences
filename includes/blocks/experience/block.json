@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpex/experience",
+  "version": "0.1.0",
+  "title": "Experience",
+  "category": "widgets",
+  "icon": "layout",
+  "description": "Insert a published interactive Experience.",
+  "textdomain": "wp-experiences",
+  "attributes": {
+    "experienceId": {
+      "type": "integer",
+      "default": 0
+    },
+    "experienceAttributes": {
+      "type": "object",
+      "default": {}
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "wpex-block-editor",
+  "viewScript": "wpex-block-view"
+}
