@@ -92,8 +92,7 @@ function render_experience_editor(): void {
 			<p><label for="wpex-title"><?php esc_html_e( 'Title', 'wp-experiences' ); ?></label></p>
 			<input type="text" class="regular-text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
 			<p><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></p>
-			<textarea id="wpex-html" name="wpex_html" class="large-text code" rows="20" required>
-<?php echo esc_textarea( $html ); ?></textarea>
+			<textarea id="wpex-html" name="wpex_html" class="large-text code" rows="20" required><?php echo esc_textarea( "\n" . $html ); ?></textarea>
 			<?php submit_button( __( 'Save draft', 'wp-experiences' ) ); ?>
 		</form>
 		<p><?php esc_html_e( 'Interactive preview is unavailable until runtime isolation is verified.', 'wp-experiences' ); ?></p>
