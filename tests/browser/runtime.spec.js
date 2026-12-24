@@ -97,3 +97,75 @@ test( 'F02-B03 diagnostic: observe iframe self-navigation', async ( {
 		description: 'Sandboxed self-navigation reached the HTTP server.',
 	} );
 } );
+
+// A trusted wrapper is an alternative candidate, not security approval.
+// Verify that it permits real interaction while applying navigation policy
+// to the inner browsing context, not just its original srcdoc document.
+test( 'F02-B01/B02 candidate: wrapped calculator runs with opaque parent', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		window.mountWrappedFixture(
+			'<label>Amount <input type="number" value="5"></label><button>Double</button><output>0</output><p id="isolation"></p><script>document.querySelector("button").onclick=()=>document.querySelector("output").textContent=Number(document.querySelector("input").value)*2;try{parent.document.body;document.querySelector("#isolation").textContent="accessible"}catch(e){document.querySelector("#isolation").textContent=e.name}</script>'
+		);
+	} );
+	const frame = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	await frame.getByRole( 'spinbutton' ).fill( '12' );
+	await frame.getByRole( 'button', { name: 'Double' } ).click();
+	await expect( frame.locator( 'output' ) ).toHaveText( '24' );
+	await expect( frame.locator( '#isolation' ) ).toHaveText( 'SecurityError' );
+} );
+
+test( 'F02-B03 candidate: wrapper denies iframe self-navigation', async ( {
+	page,
+	request,
+} ) => {
+	const before = await ( await request.get( '/probe-results' ) ).json();
+	await page.evaluate( () => {
+		const url = window.location.origin + '/probe-network?wrapped-script';
+		window.mountWrappedFixture(
+			'<button onclick="window.location.href=' +
+				'&quot;' +
+				url +
+				'&quot;">Navigate</button>'
+		);
+		window.mountWrappedFixture(
+			'<a href="' +
+				window.location.origin +
+				'/probe-network?wrapped-link">Navigate</a>'
+		);
+		window.mountWrappedFixture(
+			'<meta http-equiv="refresh" content="0;url=' +
+				window.location.origin +
+				'/probe-network?wrapped-refresh">'
+		);
+	} );
+	const wrappers = page.frameLocator( '#frames > iframe' );
+	await wrappers
+		.nth( 0 )
+		.frameLocator( 'iframe' )
+		.getByRole( 'button' )
+		.click();
+	await wrappers
+		.nth( 1 )
+		.frameLocator( 'iframe' )
+		.getByRole( 'link' )
+		.click();
+	// Allow navigation attempts to settle before reading the server observer.
+	await page.waitForTimeout( 1000 );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		before
+	);
+} );
+
+test( 'F02-B02 candidate: source cannot escape bootstrap serialization', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		window.mountWrappedFixture(
+			'<p id="result">pending</p></script><script>try{parent.document.body.dataset.escaped="yes"}catch(e){document.querySelector("#result").textContent=e.name}</script>'
+		);
+	} );
+	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	await expect( inner.locator( '#result' ) ).toHaveText( 'SecurityError' );
+} );
