@@ -11,3 +11,9 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/includes/storage.php';
+
+add_action( 'init', 'WPExperiences\\register_experience_post_type' );
+
+register_activation_hook( __FILE__, 'WPExperiences\\grant_experience_capabilities' );
