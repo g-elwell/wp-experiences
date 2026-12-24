@@ -158,10 +158,10 @@ jobs:
           fi
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\\n' "$DEMO_DEPLOY_KEY" > ~/.ssh/playground-demos
+          printf '%s\n' "$DEMO_DEPLOY_KEY" > ~/.ssh/playground-demos
           chmod 600 ~/.ssh/playground-demos
           # Pin the documented GitHub SSH host key; never trust an unauthenticated keyscan.
-          printf '%s\\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMhEhs7oJ9U3wqdjuyq9Zi8xC5G72OViPhw6b5Rk0FM' > ~/.ssh/known_hosts
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMhEhs7oJ9U3wqdjuyq9Zi8xC5G72OViPhw6b5Rk0FM' > ~/.ssh/known_hosts
           export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/playground-demos -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           git clone --branch experiences --single-branch git@github.com:g-elwell/wp-playground-demos.git "$RUNNER_TEMP/public-demo"
           cd "$RUNNER_TEMP/public-demo"
