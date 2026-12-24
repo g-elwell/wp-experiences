@@ -199,7 +199,7 @@ test( 'F02-B02/B03: local WordPress observer sees no requests from the wrapped f
 	await page.evaluate( ( hitPath ) => {
 		const host = document.createElement( 'div' );
 		host.id = 'authenticated-runtime-probe';
-		document.body.append( host );
+		document.getElementById( 'wpbody-content' ).prepend( host );
 		const target = JSON.stringify( window.location.origin + hitPath );
 		window.wpExperiencesRuntime.mount(
 			host,
