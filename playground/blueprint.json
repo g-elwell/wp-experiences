@@ -1,0 +1,25 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/admin.php?page=wpex-experiences",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "bundled",
+        "path": "/wp-experiences.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\nwp_set_current_user( 1 );\nif ( ! function_exists( 'WPExperiences\\\\save_experience_draft' ) ) {\n    throw new RuntimeException( 'WP Experiences failed to activate.' );\n}\n$source = <<<'HTML'\n<section>\n  <h2>Reading time calculator</h2>\n  <label for=\"words\">Word count</label>\n  <input id=\"words\" type=\"number\" min=\"0\" value=\"600\">\n  <p>Estimated reading time: <output id=\"minutes\">3</output> minutes</p>\n</section>\n<style>\n  section { font-family: system-ui; padding: 1rem; }\n  input { display: block; margin: .5rem 0; }\n</style>\n<script>\n  const words = document.getElementById('words');\n  const minutes = document.getElementById('minutes');\n  words.addEventListener('input', () => {\n    minutes.textContent = Math.ceil(Math.max(0, Number(words.value)) / 200);\n  });\n</script>\nHTML;\n$id = WPExperiences\\save_experience_draft( 0, 'Reading time calculator', $source );\nif ( is_wp_error( $id ) || 'draft' !== get_post_status( $id ) || array( 'index.html' => $source ) !== get_post_meta( $id, '_wpex_source', true ) ) {\n    throw new RuntimeException( 'Could not seed the example Experience draft.' );\n}\nupdate_option( 'blogname', 'WP Experiences Playground' );"
+    }
+  ]
+}

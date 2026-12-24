@@ -1,5 +1,12 @@
 name: Quality
-on: [push, pull_request]
+on:
+  push:
+    branches-ignore: [playground-build]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -41,3 +48,85 @@ jobs:
       - run: npx wp-env run tests-cli wp user create wpex-editor wpex-editor@example.test --role=editor --user_pass=wpex-test-password
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --config=tests/browser/authoring.config.js
+
+  playground:
+    needs: [php, frontend, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: python3 playground/build-bundle.py
+      - name: Smoke test the packaged Blueprint in Playground
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npx --yes @wp-playground/cli@3.1.72 server --blueprint="$GITHUB_WORKSPACE/dist/playground.zip" --port=9400 > playground.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat playground.log' EXIT
+          for attempt in {1..90}; do
+            if curl --silent --fail --max-time 5 http://127.0.0.1:9400/ -o playground-home.html && grep -q 'WP Experiences Playground' playground-home.html; then
+              echo 'Packaged Blueprint booted and seeded its example draft.'
+              exit 0
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              exit 1
+            fi
+            sleep 2
+          done
+          echo '::error::Playground did not boot the packaged Blueprint.'
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wp-experiences-playground
+          path: |
+            dist/wp-experiences.zip
+            dist/playground.zip
+          if-no-files-found: error
+
+  publish-playground:
+    needs: playground
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wp-experiences-playground
+          path: ${{ runner.temp }}/bundle
+      - name: Publish validated build in this repository
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Do not publish an old main build or expose a private repository.
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$SOURCE_SHA" ]]; then
+            echo 'Main advanced; a newer run will publish.'
+            exit 0
+          fi
+          if git ls-remote --exit-code origin refs/heads/playground-build; then
+            git fetch origin playground-build
+            git worktree add --detach "$RUNNER_TEMP/playground-build" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/playground-build" HEAD
+            git -C "$RUNNER_TEMP/playground-build" switch --orphan playground-build
+          fi
+          cd "$RUNNER_TEMP/playground-build"
+          cp "$RUNNER_TEMP/bundle/"*.zip .
+          printf 'Validated build from %s\n' "$SOURCE_SHA" > BUILD.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add wp-experiences.zip playground.zip BUILD.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Playground build from $SOURCE_SHA"
+            git push origin HEAD:refs/heads/playground-build
+          fi
