@@ -20,15 +20,20 @@ function register_experience_block(): void {
 	if ( ! is_file( $editor ) || ! is_file( $view ) ) {
 		return;
 	}
+	$editor_url = plugins_url( 'build/block-editor.js', $plugin );
+	$view_url   = plugins_url( 'build/view.js', $plugin );
+	if ( '' === $editor_url || '' === $view_url ) {
+		return;
+	}
 
 	wp_register_script(
 		'wpex-block-editor',
-		plugins_url( 'build/block-editor.js', $plugin ),
+		$editor_url,
 		array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n' ),
 		(string) filemtime( $editor ),
 		true
 	);
-	wp_register_script( 'wpex-block-view', plugins_url( 'build/view.js', $plugin ), array(), (string) filemtime( $view ), true );
+	wp_register_script( 'wpex-block-view', $view_url, array(), (string) filemtime( $view ), true );
 
 	register_block_type( __DIR__ . '/blocks/experience', array( 'render_callback' => __NAMESPACE__ . '\\render_experience_block' ) );
 
