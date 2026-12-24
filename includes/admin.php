@@ -117,6 +117,7 @@ function render_experience_editor(): void {
 				data-ready="<?php esc_attr_e( 'The bundled example is ready to preview.', 'wp-experiences' ); ?>"
 				data-open="<?php esc_attr_e( 'Previewing the example without saving your draft.', 'wp-experiences' ); ?>"
 				data-error="<?php esc_attr_e( 'The example preview could not start.', 'wp-experiences' ); ?>"
+				data-script-error="<?php esc_attr_e( 'Preview error', 'wp-experiences' ); ?>"
 				data-frame-title="<?php esc_attr_e( 'Experience example preview', 'wp-experiences' ); ?>">
 				<p>
 					<button type="button" class="button" id="wpex-insert-example" disabled><?php esc_html_e( 'Insert calculator example', 'wp-experiences' ); ?></button>
@@ -124,6 +125,13 @@ function render_experience_editor(): void {
 					<button type="button" class="button" id="wpex-close-preview" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Close preview', 'wp-experiences' ); ?></button>
 				</p>
 				<p id="wpex-preview-status" role="status"><?php esc_html_e( 'Interactive preview is available only for the unmodified bundled example.', 'wp-experiences' ); ?></p>
+				<p id="wpex-preview-size-controls" hidden>
+					<label for="wpex-preview-height"><?php esc_html_e( 'Preview height', 'wp-experiences' ); ?></label>
+					<select id="wpex-preview-height" disabled>
+						<option value="360"><?php esc_html_e( 'Standard', 'wp-experiences' ); ?></option>
+						<option value="640"><?php esc_html_e( 'Tall', 'wp-experiences' ); ?></option>
+					</select>
+				</p>
 				<div id="wpex-preview-viewport" hidden></div>
 			</div>
 			<?php submit_button( __( 'Save draft', 'wp-experiences' ) ); ?>

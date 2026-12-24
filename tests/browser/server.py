@@ -10,6 +10,14 @@ lock = Lock()
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if urlsplit(self.path).path == "/probe-network":
+            with lock:
+                hits.append(self.path)
+            self.send_error(404)
+        else:
+            self.send_error(405)
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/probe-network":
