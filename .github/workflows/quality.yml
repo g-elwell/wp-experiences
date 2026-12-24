@@ -166,7 +166,7 @@ jobs:
           git clone --branch experiences --single-branch git@github.com:g-elwell/wp-playground-demos.git "$RUNNER_TEMP/public-demo"
           cd "$RUNNER_TEMP/public-demo"
           cp "$RUNNER_TEMP/bundle/playground.zip" playground.zip
-          printf 'Validated build from %s\\n' "$SOURCE_SHA" > BUILD.txt
+          printf 'Validated build from %s\n' "$SOURCE_SHA" > BUILD.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add playground.zip BUILD.txt
