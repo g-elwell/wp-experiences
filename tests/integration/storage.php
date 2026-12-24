@@ -23,10 +23,12 @@ function check( bool $condition, string $message ): void {
 
 $experience_type = get_post_type_object( 'wpex_experience' );
 check( null !== $experience_type && ! $experience_type->public && ! $experience_type->show_in_rest, 'F01-B01: private definition' );
-$admins = get_users( array(
+$admins = get_users(
+	array(
 		'role'   => 'administrator',
 		'number' => 1,
-	) );
+	)
+);
 check( ! empty( $admins ), 'Administrator fixture exists' );
 wp_set_current_user( $admins[0]->ID );
 $experience_id = wp_insert_post(
