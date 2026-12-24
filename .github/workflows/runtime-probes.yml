@@ -1,0 +1,28 @@
+name: Runtime probes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Isolated probe tooling; replace with a committed lockfile before
+      # treating this as the production security gate.
+      - run: |
+          mkdir -p "$RUNNER_TEMP/runtime-probes"
+          cp -R tests/browser/. "$RUNNER_TEMP/runtime-probes/"
+          cd "$RUNNER_TEMP/runtime-probes"
+          npm init -y
+          npm install --save-exact @playwright/test@1.56.1
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          cd "$RUNNER_TEMP/runtime-probes"
+          npx playwright test --config=playwright.config.js --project=${{ matrix.browser }}
