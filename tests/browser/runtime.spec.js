@@ -32,13 +32,8 @@ test( 'F02-B01: custom element runs in same runtime', async ( { page } ) => {
 	await expect( page.frameLocator( 'iframe' ).locator( 'test-counter' ) ).toHaveText( 'ready' );
 } );
 
-test( 'F02-B03: fetch and image requests blocked by CSP', async ( { page } ) => {
-	const requests = [];
-	page.on( 'request', ( request ) => {
-		if ( request.url().includes( '/probe-network' ) ) {
-			requests.push( request.url() );
-		}
-	} );
+test( 'F02-B03: fetch and image requests blocked by CSP', async ( { page, request } ) => {
+	const before = await ( await request.get( '/probe-results' ) ).json();
 	await page.evaluate( () => {
 		const url = location.origin + '/probe-network';
 		window.mountFixture(
@@ -48,5 +43,9 @@ test( 'F02-B03: fetch and image requests blocked by CSP', async ( { page } ) => 
 		);
 	} );
 	await expect( page.frameLocator( 'iframe' ).locator( '#result' ) ).toHaveText( 'blocked,blocked' );
-	expect( requests ).toEqual( [] );
+	const after = await ( await request.get( '/probe-results' ) ).json();
+	expect( after ).toEqual( before );
+	// Positive control: prove the observer detects a real HTTP request.
+	await request.get( '/probe-network?control' );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual( [ ...before, '/probe-network?control' ] );
 } );
