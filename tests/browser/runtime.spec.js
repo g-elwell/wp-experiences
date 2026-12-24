@@ -1,11 +1,7 @@
 const { test, expect } = require( '@playwright/test' );
-const path = require( 'node:path' );
-const { pathToFileURL } = require( 'node:url' );
 
 test.beforeEach( async ( { page } ) => {
-	await page.goto(
-		pathToFileURL( path.join( __dirname, 'fixtures/runtime.html' ) ).href
-	);
+	await page.goto( '/fixtures/runtime.html' );
 } );
 
 test( 'F02-B01/B05: interactive independent instances', async ( { page } ) => {
@@ -34,4 +30,23 @@ test( 'F02-B01: custom element runs in same runtime', async ( { page } ) => {
 		window.mountFixture( '<test-counter></test-counter><script>customElements.define("test-counter", class extends HTMLElement { connectedCallback() { this.textContent = "ready"; } });</script>' );
 	} );
 	await expect( page.frameLocator( 'iframe' ).locator( 'test-counter' ) ).toHaveText( 'ready' );
+} );
+
+test( 'F02-B03: fetch and image requests blocked by CSP', async ( { page } ) => {
+	const requests = [];
+	page.on( 'request', ( request ) => {
+		if ( request.url().includes( '/probe-network' ) ) {
+			requests.push( request.url() );
+		}
+	} );
+	await page.evaluate( () => {
+		const url = location.origin + '/probe-network';
+		window.mountFixture(
+			'<p id="result">pending</p><script>const url = ' +
+			JSON.stringify( url ) +
+			'; Promise.all([fetch(url).then(() => "allowed", () => "blocked"), new Promise(resolve => { const img = new Image(); img.onload = () => resolve("allowed"); img.onerror = () => resolve("blocked"); img.src = url + "?image"; })]).then(results => document.querySelector("#result").textContent = results.join(","));</script>'
+		);
+	} );
+	await expect( page.frameLocator( 'iframe' ).locator( '#result' ) ).toHaveText( 'blocked,blocked' );
+	expect( requests ).toEqual( [] );
 } );
