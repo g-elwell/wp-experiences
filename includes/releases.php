@@ -39,7 +39,7 @@ function is_bundled_calculator( mixed $source ): bool {
 		&& 1 === count( $source )
 		&& isset( $source['index.html'] )
 		&& is_string( $source['index.html'] )
-		&& $bundled === str_replace( array( "\r\n", "\r" ), "\n", $source['index.html'] );
+		&& str_replace( array( "\r\n", "\r" ), "\n", $source['index.html'] ) === $bundled;
 }
 
 /**

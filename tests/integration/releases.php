@@ -17,9 +17,9 @@ $admins = get_users(
 );
 wp_set_current_user( $admins[0]->ID );
 
-$sample    = \WPExperiences\bundled_calculator_source();
-$draft_id  = \WPExperiences\save_experience_draft( 0, 'Release fixture', str_replace( "\n", "\r\n", $sample ) );
-$other_id  = \WPExperiences\save_experience_draft( 0, 'Inert fixture', '<p>Other HTML</p>' );
+$sample   = \WPExperiences\bundled_calculator_source();
+$draft_id = \WPExperiences\save_experience_draft( 0, 'Release fixture', str_replace( "\n", "\r\n", $sample ) );
+$other_id = \WPExperiences\save_experience_draft( 0, 'Inert fixture', '<p>Other HTML</p>' );
 check( is_int( $draft_id ) && $draft_id > 0 && is_int( $other_id ) && $other_id > 0, 'F01-B09: draft fixtures created' );
 if ( ! is_int( $draft_id ) || ! is_int( $other_id ) ) {
 	throw new \RuntimeException( 'Release fixtures could not be created' );
@@ -51,14 +51,18 @@ try {
 	check( is_string( $release_id ) && null !== $release && $release_id === $release['id'], 'F01-B09: explicit durable release identity' );
 	check( 'draft' === get_post_status( $draft_id ), 'F01-B01: definition stays private' );
 	check( array( 'index.html' => $sample ) === $release['source'], 'F01-B06: source snapshot is canonical' );
-	check( $release_id === \WPExperiences\publish_experience_release( $draft_id ), 'F01-B09: unchanged approval is idempotent' );
-	check( in_array( array( 'id' => $draft_id, 'title' => 'Release fixture' ), \WPExperiences\list_published_experiences(), true ), 'F01-B04: approved identity appears in picker' );
+	check( \WPExperiences\publish_experience_release( $draft_id ) === $release_id, 'F01-B09: unchanged approval is idempotent' );
+	$choice = array(
+		'id'    => $draft_id,
+		'title' => 'Release fixture',
+	);
+	check( in_array( $choice, \WPExperiences\list_published_experiences(), true ), 'F01-B04: approved identity appears in picker' );
 	check( ! in_array( $other_id, array_column( \WPExperiences\list_published_experiences(), 'id' ), true ), 'F01-B04: unapproved draft excluded' );
 
-	check( $draft_id === \WPExperiences\save_experience_draft( $draft_id, 'Candidate changed', '<p>Unpublished candidate</p>' ), 'F01-B06: candidate can still be edited' );
-	check( $release === \WPExperiences\get_experience_release( $draft_id ), 'F01-B06: edit does not mutate release' );
+	check( \WPExperiences\save_experience_draft( $draft_id, 'Candidate changed', '<p>Unpublished candidate</p>' ) === $draft_id, 'F01-B06: candidate can still be edited' );
+	check( \WPExperiences\get_experience_release( $draft_id ) === $release, 'F01-B06: edit does not mutate release' );
 	check( is_wp_error( \WPExperiences\publish_experience_release( $draft_id ) ), 'F01-B09: edited candidate cannot be published' );
-	check( $release === \WPExperiences\get_experience_release( $draft_id ), 'F01-B06: rejected publication preserves release' );
+	check( \WPExperiences\get_experience_release( $draft_id ) === $release, 'F01-B06: rejected publication preserves release' );
 
 	wp_set_current_user( 0 );
 	$html = $render( $draft_id );
