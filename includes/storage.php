@@ -35,6 +35,19 @@ function register_experience_post_type(): void {
 			'map_meta_cap'        => true,
 		)
 	);
+	register_post_meta(
+		'wpex_experience',
+		'_wpex_source',
+		array(
+			'type'              => 'object',
+			'single'            => true,
+			'show_in_rest'      => false,
+			'revisions_enabled' => true,
+			'auth_callback'     => static function ( $allowed, $key, $post_id ): bool {
+				return current_user_can( 'edit_post', (int) $post_id );
+			},
+		)
+	);
 }
 
 /**
@@ -59,4 +72,59 @@ function grant_experience_capabilities(): void {
 			$role->add_cap( $capability );
 		}
 	}
+}
+
+/**
+ * Validate browser-ready source without rewriting executable text.
+ *
+ * @param mixed $source Candidate filename-to-content map.
+ * @return bool
+ */
+function validate_experience_source( mixed $source ): bool {
+	if ( ! is_array( $source ) || ! isset( $source['index.html'] ) || ! is_string( $source['index.html'] ) || '' === trim( $source['index.html'] ) ) {
+		return false;
+	}
+
+	$bytes = 0;
+	foreach ( $source as $filename => $contents ) {
+		if ( ! in_array( $filename, array( 'index.html', 'style.css', 'script.js' ), true ) || ! is_string( $contents ) ) {
+			return false;
+		}
+		if ( str_contains( $contents, "\0" ) || 1 !== preg_match( '//u', $contents ) ) {
+			return false;
+		}
+		$bytes += strlen( $contents );
+	}
+
+	return $bytes <= 2 * 1024 * 1024;
+}
+
+/**
+ * Save validated source for an authorised editor.
+ *
+ * @param int   $post_id Experience ID.
+ * @param mixed $source  Candidate source.
+ * @return bool|\WP_Error
+ */
+function save_experience_source( int $post_id, mixed $source ): true|\WP_Error {
+	if ( 'wpex_experience' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+		return new \WP_Error( 'wpex_forbidden', __( 'Cannot edit this experience.', 'wp-experiences' ) );
+	}
+
+	if ( ! validate_experience_source( $source ) || ! is_array( $source ) ) {
+		return new \WP_Error( 'wpex_invalid_source', __( 'Invalid experience source.', 'wp-experiences' ) );
+	}
+
+	$previous = get_post_meta( $post_id, '_wpex_source', true );
+	if ( $previous === $source ) {
+		return true;
+	}
+
+	// WordPress unslashes metadata on write. Preserve original source bytes.
+	if ( false === update_post_meta( $post_id, '_wpex_source', wp_slash( $source ) ) ) {
+		return new \WP_Error( 'wpex_save_failed', __( 'Could not save experience source.', 'wp-experiences' ) );
+	}
+
+	wp_save_post_revision( $post_id );
+	return true;
 }
