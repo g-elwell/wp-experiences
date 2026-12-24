@@ -1,9 +1,9 @@
 # Runtime feasibility probes
 
-Initial test-only static harness, not a WordPress runtime or security gate. No plugin routes or arbitrary preview are enabled.
+Test-only HTTP harness, not a WordPress runtime or security gate. No plugin routes or arbitrary preview are enabled.
 
-Run with Playwright after installing a locked @playwright/test dependency and browser binaries. Dependency setup, CI integration and execution remain outstanding. Run runtime.spec.js in Chromium, Firefox and WebKit.
+The Runtime probes workflow runs Playwright in Chromium, Firefox and WebKit against a local HTTP server. It installs an exact Playwright version in a temporary directory; a committed dependency lockfile is still required before production security-gate use.
 
-The file URL harness is only a preliminary functional/origin probe; it cannot establish HTTP or WordPress credential isolation. Move to an HTTP-served harness and authenticated wp-env context before drawing security conclusions. Add network request and server-side side-effect assertions, especially iframe self-navigation (not comprehensively blocked by CSP), cross-instance access, malformed markup, messaging, storage, workers, forms, popups and downloads. Do not enable arbitrary source preview until the agreed gate is satisfied.
+Current probes cover portions of F02-B01, B02, B03 and B05: interactive instances, parent DOM isolation, Custom Elements, fetch and image resource blocking. CI results must be checked before claiming these pass.
 
-Current probes cover portions of F02-B01, B02 and B05 only. No tests have been run yet.
+Next: authenticated wp-env context, server-side side-effect assertions (including credentialed requests), iframe self-navigation (not comprehensively blocked by CSP), cross-instance access, malformed markup, messaging, storage, workers, forms, popups and downloads. The HTTP harness cannot establish WordPress credential isolation. Do not enable arbitrary source preview until the agreed gate is satisfied.
