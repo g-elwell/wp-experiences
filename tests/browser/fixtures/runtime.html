@@ -7,6 +7,7 @@
 <body>
 <p id="host-secret">Host sentinel</p>
 <div id="frames"></div>
+<script src="/runtime.js"></script>
 <script>
 /* Test-only harness. Never expose this as a production preview API. */
 window.mountFixture = function (source) {
@@ -22,21 +23,9 @@ window.mountFixture = function (source) {
 	document.getElementById('frames').append(frame);
 	return frame;
 };
-// Candidate: a trusted opaque-origin wrapper applies frame-src to its
-// child, without changing the CSP of the host (e.g. wp-admin).
+// Exercise the same containing-frame module used by the editor.
 window.mountWrappedFixture = function (source) {
-	const outer = document.createElement('iframe');
-	outer.title = 'Trusted runtime wrapper experiment';
-	outer.setAttribute('sandbox', 'allow-scripts');
-	outer.referrerPolicy = 'no-referrer';
-	const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'";
-	const innerDocument = '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '">' + source;
-	// Never interpolate raw artifact text into the trusted script element.
-	const serialized = JSON.stringify(innerDocument).replaceAll('<', '\\u003c');
-	const bootstrap = 'const inner = document.createElement("iframe");inner.title="Untrusted fixture";inner.setAttribute("sandbox","allow-scripts");inner.referrerPolicy="no-referrer";inner.srcdoc=' + serialized + ';document.body.append(inner);';
-	outer.srcdoc = '<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + policy + '"><body><script>' + bootstrap + '</scr' + 'ipt>';
-	document.getElementById('frames').append(outer);
-	return outer;
+	return window.wpExperiencesRuntime.mount(document.getElementById('frames'), source, 'Runtime test fixture');
 };
 </script>
 </body>

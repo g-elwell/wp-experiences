@@ -6,12 +6,13 @@ Start with [feature map](docs/feature-map.md), [architecture](docs/architecture.
 
 ## Draft authoring demo (M02, partial)
 
-1. Run `npm ci` and `npx wp-env start`.
+1. Run `npm ci`, `npm run build` and `npx wp-env start`.
 2. Activate WP Experiences if needed: `npx wp-env run cli wp plugin activate wp-experiences`.
 3. Sign in to the local WordPress admin and choose **Experiences**.
-4. Enter a title and paste self-contained HTML (inline CSS and JS are accepted).
-5. Save the draft, reopen it from Recent drafts and edit its source.
+4. Enter a title and use **Insert calculator example** with an empty source field.
+5. Choose **Preview example** and interact with the calculator without saving.
+6. Save the draft, reopen it from Recent drafts and preview again. You can also paste or edit self-contained HTML and save it as text.
 
-The editor stores source as text only. It deliberately does not run arbitrary source or publish experiences. Multi-file editing and the interactive preview remain blocked pending their respective implementation and runtime security validation.
+The preview works only with the exact, repository-owned calculator example. Editing the example closes and disables preview; imported or generated HTML can still be saved as text. Arbitrary source execution and publication remain disabled until their respective requirements are verified. Multi-file editing remains deferred.
 
-The Quality workflow runs draft service and browser checks against the test WordPress environment. The runtime harness is a separate test-only experiment.
+The Quality workflow runs draft service and browser checks against the test WordPress environment. The runtime browser harness exercises the same containing-frame module as the editor against controlled fixtures.

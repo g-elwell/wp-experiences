@@ -34,10 +34,13 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npm run build
       - run: npx wp-env start
       - run: npx wp-env run tests-cli wp plugin activate wp-experiences
       - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/storage.php
       - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/drafts.php
       - run: npx wp-env run tests-cli wp user create wpex-editor wpex-editor@example.test --role=editor --user_pass=wpex-test-password
-      - run: npx playwright install --with-deps chromium
+      - run: npx wp-env run tests-cli wp config set WPEX_RUNTIME_TEST_OBSERVER true --raw
+      - run: npx wp-env run tests-cli bash -c 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/wp-experiences/tests/browser/fixtures/wp-runtime-observer.php wp-content/mu-plugins/wpex-runtime-observer.php'
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx playwright test --config=tests/browser/authoring.config.js

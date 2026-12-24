@@ -1,3 +1,5 @@
 /**
- * Plugin frontend build entry point. Feature implementations follow separately.
+ * Plugin frontend build entry point.
  */
+import './runtime';
+import './admin-preview';

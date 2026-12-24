@@ -169,3 +169,47 @@ test( 'F02-B02 candidate: source cannot escape bootstrap serialization', async (
 	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
 	await expect( inner.locator( '#result' ) ).toHaveText( 'SecurityError' );
 } );
+
+test( 'F02-B01/B05: wrapped Custom Elements maintain independent state', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		const fixture =
+			'<quiz-answer></quiz-answer><script>customElements.define("quiz-answer",class extends HTMLElement{connectedCallback(){this.innerHTML="<button>Choose answer</button>";this.querySelector("button").onclick=e=>e.target.textContent="Correct"}})</script>';
+		window.mountWrappedFixture( fixture );
+		window.mountWrappedFixture( fixture );
+	} );
+	const first = page
+		.frameLocator( '#frames > iframe' )
+		.nth( 0 )
+		.frameLocator( 'iframe' )
+		.getByRole( 'button' );
+	const second = page
+		.frameLocator( '#frames > iframe' )
+		.nth( 1 )
+		.frameLocator( 'iframe' )
+		.getByRole( 'button' );
+	await first.click();
+	await expect( first ).toHaveText( 'Correct' );
+	await expect( second ).toHaveText( 'Choose answer' );
+} );
+
+test( 'F02-B06: shared viewport has bounded height and responsive width', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 360, height: 800 } );
+	await page.evaluate( () =>
+		window.mountWrappedFixture( '<p>Responsive fixture</p>' )
+	);
+	await expect(
+		page.frameLocator( 'iframe' ).frameLocator( 'iframe' ).locator( 'p' )
+	).toHaveText( 'Responsive fixture' );
+	const outer = page.locator( '#frames > iframe' );
+	const bounds = await outer.boundingBox();
+	expect( bounds.width ).toBeLessThanOrEqual( 360 );
+	expect( bounds.height ).toBeLessThanOrEqual( 360 );
+	await page.setViewportSize( { width: 840, height: 800 } );
+	await expect
+		.poll( async () => ( await outer.boundingBox() ).width )
+		.toBeGreaterThan( bounds.width );
+} );
