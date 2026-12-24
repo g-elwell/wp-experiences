@@ -44,21 +44,26 @@ General-purpose preview and publication remain gated. Authoring and public execu
 
 A disposable Playground site can run WordPress Experiences without Docker or a WordPress installation. GitHub Actions packages the plugin and a self-contained Blueprint after the quality checks pass.
 
-**While this repository is private:**
+**One-click demo:** [Launch WordPress Experiences in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fwp-playground-demos%2Fexperiences%2Fplayground.zip).
 
-1. Download **wp-experiences.zip** and **playground.zip** from the [latest published build](https://github.com/g-elwell/wp-experiences/tree/playground-build) (available after the first successful main build).
-2. Open [WordPress Playground](https://playground.wordpress.net/). In WordPress admin, go to **Plugins → Add New Plugin → Upload Plugin**, upload `wp-experiences.zip` and activate it.
-3. Open **Experiences** in the sidebar. Enter a title, select **Insert calculator example**, then **Preview example**. Save the draft and choose **Publish saved example**. Create a post, insert an **Experience** block, select the published calculator, publish the post and view it on the frontend. You can also paste and save your own HTML as inert source.
+The private source repository builds and smoke-tests the self-contained Blueprint. A validated `playground.zip` is published to the `experiences` branch of the shared public [Playground artefact store](https://github.com/g-elwell/wp-playground-demos/tree/experiences), leaving its default branch generic. The URL works once the public artefact has been published.
 
-For the complete preconfigured demo (including an example draft), run the downloaded Blueprint locally with Node.js:
+**Initial deployment setup (one-time):**
+
+1. Generate a dedicated Ed25519 SSH key pair for this destination. Do not reuse a personal SSH key.
+2. On `g-elwell/wp-playground-demos`, add the **public** key under **Settings → Deploy keys**, enabling **Allow write access**.
+3. On this **private** repository, add the **private** key as the Actions secret `PLAYGROUND_DEMOS_DEPLOY_KEY` under **Settings → Secrets and variables → Actions**.
+4. Re-run the **Quality** workflow on `main` via **Actions → Quality → Run workflow**. When its tests pass, it publishes the validated bundle to the public `experiences` branch.
+
+The public branch contains the built Blueprint and a source-commit identifier, but no private-repository code history or contributor instructions. **The plugin runtime source inside the downloadable bundle is public**; the rest of the private repository is not copied. There is no reliable way to keep the demo itself undiscoverable once it is publicly downloadable.
+
+If the secret is not configured, existing internal `playground-build` publication still works and public publication is skipped with a workflow notice. To test locally, download `playground.zip` from the private [internal build branch](https://github.com/g-elwell/wp-experiences/tree/playground-build) and run:
 
 ```sh
 npx @wp-playground/cli@3.1.72 server --blueprint=./playground.zip
 ```
 
-Open the URL printed by the CLI and navigate to **Experiences**. Open the seeded **Discount calculator** draft, preview it, publish the saved example and select it from the Experience block in a post. See the [Playground Blueprint guide](https://developer.wordpress.org/playground/blueprints/bundles/) for details.
-
-When the repository is public, the same bundle supports [one-click launch in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fwp-experiences%2Fplayground-build%2Fplayground.zip). No credentials or public hosting are needed for the private download workflow.
+The bundled demo seeds a **Discount calculator** draft. Open **Experiences**, preview and publish the saved example, then add an **Experience** block to a post and select it to see the published frontend interaction. Arbitrary authored source remains non-executable.
 
 ## Development
 
