@@ -1,6 +1,6 @@
 # Feature map
 
-Seven stable product areas, all planned. Feature areas are not delivery milestones. First vertical slice: import HTML, save, preview and insert into a post (F01, F02, F03, F05, F06). Security, testing, accessibility and engineering standards apply across all areas. F07 abilities grow alongside the relevant features. Shared directory deferred; see research.
+Seven stable product areas; F01 storage foundation is implemented, with remaining contracts in progress. Feature areas are not delivery milestones. Follow the [demo-first delivery plan](demo-milestone.md) for the current milestone and security gate. First vertical slice: import HTML, save, preview and insert into a post (F01, F02, F03, F05, F06). Security, testing, accessibility and engineering standards apply across all areas. F07 abilities grow alongside the relevant features. Shared directory deferred; see research.
 
 - [ ] [F01 — Experience management](features/F01.md)
 - [ ] [F02 — Execution runtime](features/F02.md)
