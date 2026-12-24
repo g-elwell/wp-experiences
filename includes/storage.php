@@ -104,7 +104,7 @@ function validate_experience_source( mixed $source ): bool {
  *
  * @param int   $post_id Experience ID.
  * @param mixed $source  Candidate source.
- * @return bool|\WP_Error
+ * @return true|\WP_Error
  */
 function save_experience_source( int $post_id, mixed $source ): true|\WP_Error {
 	if ( 'wpex_experience' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
