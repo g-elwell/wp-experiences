@@ -4,7 +4,7 @@ module.exports = defineConfig( {
 	testDir: '.',
 	testMatch: 'runtime.spec.js',
 	webServer: {
-		command: 'python3 -m http.server 8765 --bind 127.0.0.1',
+		command: 'python3 server.py',
 		url: 'http://127.0.0.1:8765/fixtures/runtime.html',
 		reuseExistingServer: false,
 	},
