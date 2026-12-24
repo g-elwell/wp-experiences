@@ -46,6 +46,7 @@ jobs:
       - run: npx wp-env run tests-cli wp plugin activate wp-experiences
       - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/storage.php
       - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/drafts.php
+      - run: npx wp-env run tests-cli wp eval-file wp-content/plugins/wp-experiences/tests/integration/releases.php
       - run: npx wp-env run tests-cli wp user create wpex-editor wpex-editor@example.test --role=editor --user_pass=wpex-test-password
       - run: npx wp-env run tests-cli wp config set WPEX_RUNTIME_TEST_OBSERVER true --raw
       - run: npx wp-env run tests-cli bash -c 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/wp-experiences/tests/browser/fixtures/wp-runtime-observer.php wp-content/mu-plugins/wpex-runtime-observer.php'
@@ -79,7 +80,7 @@ jobs:
             if curl --silent --show-error --fail --location --max-time 15 \
               --cookie playground-cookies.txt --cookie-jar playground-cookies.txt \
               'http://127.0.0.1:9400/wp-admin/admin.php?page=wpex-experiences' -o response.html \
-              && grep -q 'Reading time calculator' response.html \
+              && grep -q 'Discount calculator' response.html \
               && grep -q 'wpex-title' response.html; then
               echo 'Packaged Blueprint booted and the Experiences screen lists its seeded draft.'
               exit 0

@@ -68,6 +68,7 @@ function render_experience_editor(): void {
 	$post_id = isset( $_GET['experience_id'] ) && is_string( $_GET['experience_id'] ) ? absint( $_GET['experience_id'] ) : 0;
 	$title   = '';
 	$html    = '';
+	$source  = array();
 	if ( $post_id ) {
 		if ( ! can_edit_experience_draft( $post_id ) ) {
 			wp_die( esc_html__( 'Cannot edit this experience.', 'wp-experiences' ), '', array( 'response' => 403 ) );
@@ -136,6 +137,27 @@ function render_experience_editor(): void {
 			</div>
 			<?php submit_button( __( 'Save draft', 'wp-experiences' ) ); ?>
 		</form>
+		<?php if ( $post_id && current_user_can( 'publish_wpex_experiences' ) ) : ?>
+			<h2><?php esc_html_e( 'Publication', 'wp-experiences' ); ?></h2>
+			<?php $release = get_experience_release( $post_id ); ?>
+			<p id="wpex-release-status">
+				<?php
+				if ( null === $release ) {
+					esc_html_e( 'Not published.', 'wp-experiences' );
+				} else {
+					/* translators: %s is the published Experience title. */
+					printf( esc_html__( 'Published: %s', 'wp-experiences' ), esc_html( $release['title'] ) );
+				}
+				?>
+			</p>
+			<p><?php esc_html_e( 'Publish the last saved example to make it available in the Experience block. Unsaved changes and subsequent draft edits do not alter the published release.', 'wp-experiences' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="wpex_publish_release">
+				<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
+				<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
+				<button type="submit" class="button button-primary" <?php disabled( ! is_bundled_calculator( $source ) ); ?>><?php esc_html_e( 'Publish saved example', 'wp-experiences' ); ?></button>
+			</form>
+		<?php endif; ?>
 	</div>
 	<?php
 }
@@ -168,5 +190,28 @@ function handle_experience_draft_save(): void {
 	}
 
 	wp_safe_redirect( experience_editor_url( $result ) );
+	exit;
+}
+
+/**
+ * Explicitly publish the saved candidate, never the submitted editor text.
+ *
+ * @return void
+ */
+function handle_experience_release_publish(): void {
+	if ( ! current_user_can( 'publish_wpex_experiences' ) ) {
+		wp_die( esc_html__( 'Cannot publish experiences.', 'wp-experiences' ), '', array( 'response' => 403 ) );
+	}
+
+	// Read the ID to select the nonce action before performing any write.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$post_id = isset( $_POST['experience_id'] ) && is_string( $_POST['experience_id'] ) ? absint( $_POST['experience_id'] ) : 0;
+	check_admin_referer( 'wpex_publish_release_' . $post_id );
+	$result = publish_experience_release( $post_id );
+	if ( is_wp_error( $result ) ) {
+		wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 400 ) );
+	}
+
+	wp_safe_redirect( experience_editor_url( $post_id ) );
 	exit;
 }

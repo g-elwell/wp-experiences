@@ -48,6 +48,19 @@ function register_experience_post_type(): void {
 			},
 		)
 	);
+	register_post_meta(
+		'wpex_experience',
+		'_wpex_release',
+		array(
+			'type'              => 'object',
+			'single'            => true,
+			'show_in_rest'      => false,
+			'revisions_enabled' => false,
+			'auth_callback'     => static function ( $allowed, $key, $post_id ): bool {
+				return current_user_can( 'publish_wpex_experiences' ) && current_user_can( 'edit_post', (int) $post_id );
+			},
+		)
+	);
 }
 
 /**

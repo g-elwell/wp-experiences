@@ -1,6 +1,6 @@
 # Demo-first delivery plan
 
-Agreed 24 December 2026. Feature contracts remain authoritative; milestones cut across feature areas. Do not mark contracts complete without evidence.
+Agreed 24 December 2026. Feature contracts remain authoritative; milestones cut across feature areas. Do not mark contracts complete without evidence. The demo sequence was revised on 24 December: deliver M03a for the bundled example while the general-purpose M02 gate remains open.
 
 ## M02 — Create and preview an Experience
 
@@ -26,9 +26,15 @@ Treat all source as untrusted. Source validation is not runtime isolation. Test 
 - Commit dependency lockfiles and use reproducible CI installs; preserve existing quality checks. Report unrun checks.
 - Update feature status and architectural rationale with evidence. Keep mandatory agent context small.
 
-## M03 — Publish and embed
+## M03a — Curated publication and embedding demo
 
-After M02, explicitly approve a stable release snapshot independent of candidate edits; select it using a generic dynamic Gutenberg block and render publicly using the validated runtime. Test publication permissions, draft isolation and public rendering. Do not rely on prunable revisions for durable release identity. This completes the first end-to-end product demo.
+Before general-purpose execution, explicitly approve a stable release snapshot for the exact versioned repository-owned calculator only. Select the published identity using a generic dynamic Gutenberg block and render the bundled artifact publicly using the existing contained runtime. Candidate edits remain private and cannot mutate the release. Test publication permissions, the editor picker, draft isolation, anonymous public rendering and independent instances. Do not rely on prunable revisions for durable release identity. Seed the same unpublished example in Playground for a complete create/preview/publish/embed product demonstration.
+
+This increment does **not** approve arbitrary source execution or satisfy the full M02 gate. A marker or block attribute must not be capable of supplying executable source.
+
+## M03b — General publication and embedding
+
+After the M02 security gate, extend the same release and block infrastructure to independently authored self-contained artifacts. Preserve publication permission, immutable snapshots and candidate isolation; validate runtime and compatibility before enabling them for public rendering.
 
 ## M04 — Validate and refine
 

@@ -1,3 +1,5 @@
+import calculator from '../includes/examples/discount-calculator.json';
+
 /**
  * Preview the repository-owned example in wp-admin.
  *
@@ -12,14 +14,7 @@
 		return;
 	}
 
-	// Keep the example self-contained: this is also the source the user saves.
-	const example = [
-		'<!doctype html>',
-		'<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-		'<style>body{font:16px system-ui,sans-serif;color:#172b4d;margin:0;padding:16px}main{max-width:420px;margin:auto;background:#f0f6fc;border-radius:12px;padding:20px;box-sizing:border-box}h2{margin:0 0 16px}label{display:block;margin:12px 0}input{display:block;box-sizing:border-box;width:100%;padding:8px;font:inherit;border:1px solid #8c9bab;border-radius:5px}button{padding:10px 16px;background:#174ea6;color:white;border:0;border-radius:5px;font:inherit;cursor:pointer}output{font-weight:700;font-size:24px;display:block;margin-top:16px}</style>',
-		'</head><body><main><h2>Discount calculator</h2><label>Original price (£)<input id="price" type="number" min="0" value="50"></label><label>Discount (%)<input id="discount" type="number" min="0" max="100" value="20"></label><button id="calculate" type="button">Calculate</button><output id="result" aria-live="polite">£40.00</output></main>',
-		'<script>document.getElementById("calculate").onclick=()=>{const price=Math.max(0,Number(document.getElementById("price").value)||0);const discount=Math.min(100,Math.max(0,Number(document.getElementById("discount").value)||0));document.getElementById("result").textContent="£"+(price*(1-discount/100)).toFixed(2)};</script></body></html>',
-	].join( '\n' );
+	const example = calculator.source;
 
 	const insert = document.getElementById( 'wpex-insert-example' );
 	const preview = document.getElementById( 'wpex-preview-example' );

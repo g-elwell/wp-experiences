@@ -13,7 +13,7 @@
 
 [![Quality](https://github.com/g-elwell/wp-experiences/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/g-elwell/wp-experiences/actions/workflows/quality.yml)
 
-> **Early development preview.** Draft authoring and interactive preview of the bundled calculator are available. General-purpose preview, publication and embedding are not yet enabled. Do not install on production sites.
+> **Early development preview.** Draft authoring, interactive preview, explicit publication and Gutenberg embedding of the bundled calculator are available. General-purpose execution remains disabled. Do not install on production sites.
 
 ## What is an Experience?
 
@@ -36,7 +36,9 @@ The first slice is intentionally small:
 - Preserve imported or edited source as text without executing it in the WordPress admin.
 - Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Switch between standard and tall preview sizes without resetting the calculator. Editing the example closes and disables preview.
 
-The next milestone is general-purpose isolated interactive preview, followed by explicit publication and insertion through a generic Gutenberg block. Authoring and public execution are deliberately separate: arbitrary code execution will not be enabled until the [runtime security gate](docs/demo-milestone.md#security-gate) has been met.
+- Publish the saved bundled example explicitly, then insert it into a post with the **Experience** block. The published release is independent of subsequent draft edits.
+
+General-purpose preview and publication remain gated. Authoring and public execution are deliberately separate: arbitrary code execution will not be enabled until the [runtime security gate](docs/demo-milestone.md#security-gate) has been met.
 
 ## Try in WordPress Playground
 
@@ -46,7 +48,7 @@ A disposable Playground site can run WordPress Experiences without Docker or a W
 
 1. Download **wp-experiences.zip** and **playground.zip** from the [latest published build](https://github.com/g-elwell/wp-experiences/tree/playground-build) (available after the first successful main build).
 2. Open [WordPress Playground](https://playground.wordpress.net/). In WordPress admin, go to **Plugins → Add New Plugin → Upload Plugin**, upload `wp-experiences.zip` and activate it.
-3. Open **Experiences** in the sidebar. Enter a title, select **Insert calculator example**, then **Preview example**. Save the draft, reopen it and preview again. You can also paste and save your own HTML as inert source.
+3. Open **Experiences** in the sidebar. Enter a title, select **Insert calculator example**, then **Preview example**. Save the draft and choose **Publish saved example**. Create a post, insert an **Experience** block, select the published calculator, publish the post and view it on the frontend. You can also paste and save your own HTML as inert source.
 
 For the complete preconfigured demo (including an example draft), run the downloaded Blueprint locally with Node.js:
 
@@ -54,7 +56,7 @@ For the complete preconfigured demo (including an example draft), run the downlo
 npx @wp-playground/cli@3.1.72 server --blueprint=./playground.zip
 ```
 
-Open the URL printed by the CLI and navigate to **Experiences**. See the [Playground Blueprint guide](https://developer.wordpress.org/playground/blueprints/bundles/) for details.
+Open the URL printed by the CLI and navigate to **Experiences**. Open the seeded **Discount calculator** draft, preview it, publish the saved example and select it from the Experience block in a post. See the [Playground Blueprint guide](https://developer.wordpress.org/playground/blueprints/bundles/) for details.
 
 When the repository is public, the same bundle supports [one-click launch in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https%3A%2F%2Fraw.githubusercontent.com%2Fg-elwell%2Fwp-experiences%2Fplayground-build%2Fplayground.zip). No credentials or public hosting are needed for the private download workflow.
 

@@ -33,3 +33,7 @@ The additional six runtime cases exercise the size bounds/state, script/rejectio
 - Opaque browser frames do not provide reliable independent CPU or memory quotas. Bounded source bytes and viewport dimensions do not bound execution cost. Do not claim hard resource isolation.
 - Cross-instance DOM isolation is tested; frame messages remain possible at the browser level. The plugin accepts no inbound frame messages. Other host code is outside this assurance.
 - No arbitrary preview or public rendering endpoint is enabled. General source execution remains gated until the outstanding criteria have been evidenced or the product's trust/isolation requirements are explicitly reconsidered. Do not interpret diagnostics or additional browser checks as a complete gate.
+
+## Curated publication demo (M03a)
+
+The WordPress suite includes publication and generic-block coverage: reject unauthorised and nonce-less publication, explicit snapshot creation, draft edits preserving the published release, select the released identity in Gutenberg as a normal editor, and render two independent instances on an anonymous public page. WP-CLI release tests also cover invalid candidates, corrupted snapshots and the private definition boundary. General-purpose preview and publication are still gated.
