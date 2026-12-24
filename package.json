@@ -11,7 +11,8 @@
     "env": "wp-env"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^30.0.0",
-    "@wordpress/env": "^10.0.0"
+    "@playwright/test": "1.56.1",
+    "@wordpress/env": "^10.0.0",
+    "@wordpress/scripts": "^30.0.0"
   }
 }
