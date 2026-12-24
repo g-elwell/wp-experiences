@@ -34,7 +34,7 @@ The first slice is intentionally small:
 - Create a draft from self-contained HTML with inline CSS and JavaScript in **Experiences**.
 - Save, reopen and edit source in a private WordPress library.
 - Preserve imported or edited source as text without executing it in the WordPress admin.
-- Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Editing the example closes and disables preview.
+- Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Switch between standard and tall preview sizes without resetting the calculator. Editing the example closes and disables preview.
 
 The next milestone is general-purpose isolated interactive preview, followed by explicit publication and insertion through a generic Gutenberg block. Authoring and public execution are deliberately separate: arbitrary code execution will not be enabled until the [runtime security gate](docs/demo-milestone.md#security-gate) has been met.
 

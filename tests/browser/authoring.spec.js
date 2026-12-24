@@ -106,9 +106,16 @@ test( 'F06-B01: interactive example previews before save, reopens, and stops on 
 	await inner.getByLabel( 'Discount (%)' ).fill( '25' );
 	await inner.getByRole( 'button', { name: 'Calculate' } ).click();
 	await expect( inner.locator( 'output' ) ).toHaveText( '£75.00' );
+	const height = page.getByLabel( 'Preview height' );
+	await height.selectOption( '640' );
+	await expect( viewport.locator( 'iframe' ) ).toHaveCSS( 'height', '640px' );
+	await expect( inner.locator( 'output' ) ).toHaveText( '£75.00' );
+	await height.selectOption( '360' );
+	await expect( viewport.locator( 'iframe' ) ).toHaveCSS( 'height', '360px' );
 	await expect( page ).not.toHaveURL( /experience_id=/ );
 	await close.click();
 	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
+	await expect( height ).toBeHidden();
 
 	await page
 		.getByLabel( 'Title', { exact: true } )

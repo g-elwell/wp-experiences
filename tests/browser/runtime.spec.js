@@ -213,3 +213,170 @@ test( 'F02-B06: shared viewport has bounded height and responsive width', async 
 		.poll( async () => ( await outer.boundingBox() ).width )
 		.toBeGreaterThan( bounds.width );
 } );
+
+test( 'F02-B06: host resizes within bounds without resetting preview state', async ( {
+	page,
+} ) => {
+	await page.evaluate( () =>
+		window.mountWrappedFixture(
+			'<button>0</button><script>document.querySelector("button").onclick=e=>e.target.textContent=Number(e.target.textContent)+1</script>'
+		)
+	);
+	const outer = page.locator( '#frames > iframe' );
+	const button = outer
+		.contentFrame()
+		.frameLocator( 'iframe' )
+		.getByRole( 'button' );
+	await button.click();
+	for ( const [ requested, expected ] of [
+		[ 640, 640 ],
+		[ 2000, 720 ],
+		[ 0, 240 ],
+	] ) {
+		await outer.evaluate( ( frame, height ) => {
+			window.wpExperiencesRuntime.resize( frame, height );
+		}, requested );
+		await expect( outer ).toHaveCSS( 'height', `${ expected }px` );
+		await expect( button ).toHaveText( '1' );
+	}
+	await button.click();
+	await expect( button ).toHaveText( '2' );
+} );
+
+test( 'F02-B06: authoring diagnostics display script failures inside the preview only', async ( {
+	page,
+	browserName,
+} ) => {
+	await page.evaluate( () => {
+		window.wpExperiencesRuntime.mount(
+			document.getElementById( 'frames' ),
+			'<script>throw new Error("Fixture failed")</script><button>Continue</button><script>document.querySelector("button").onclick=e=>{e.target.textContent="Continued";Promise.reject("Fixture rejected")}</script>',
+			'Diagnostics fixture',
+			'Preview error'
+		);
+	} );
+	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	// WebKit redacts error details from the opaque document. Keep the
+	// isolation boundary; the user still receives an explicit error notice.
+	await expect( inner.getByRole( 'alert' ) ).toContainText(
+		browserName === 'webkit' ? 'Script error.' : 'Fixture failed'
+	);
+	await expect( page.getByRole( 'alert' ) ).toHaveCount( 0 );
+	await inner.getByRole( 'button', { name: 'Continue' } ).click();
+	if ( browserName !== 'webkit' ) {
+		// Detailed rejection reporting is verified on Chromium and Firefox.
+		// It is advisory and not guaranteed in opaque WebKit frames.
+		await expect( inner.getByRole( 'alert' ) ).toContainText(
+			'Fixture rejected'
+		);
+	}
+	await expect( inner.getByRole( 'button' ) ).toHaveText( 'Continued' );
+} );
+
+test( 'F02-B02/B05: wrapped instances cannot read host storage or sibling DOM', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		window.localStorage.setItem( 'wpex-fixture', 'host-value' );
+		window.sessionStorage.setItem( 'wpex-fixture', 'host-value' );
+		document.cookie = 'wpex-fixture=host-value; path=/';
+		window.mountWrappedFixture( '<p id="secret">Sibling sentinel</p>' );
+		window.mountWrappedFixture(
+			'<p id="result">pending</p><script>const reads=[()=>top.document.body,()=>top.frames[0].frames[0].document.getElementById("secret"),()=>localStorage.getItem("wpex-fixture"),()=>sessionStorage.getItem("wpex-fixture"),()=>document.cookie];document.querySelector("#result").textContent=reads.map(read=>{try{const value=read();return value===null||value===""?"blocked":"accessible"}catch(e){return "blocked"}}).join(",")</script>'
+		);
+	} );
+	const wrappers = page.frameLocator( '#frames > iframe' );
+	await expect(
+		wrappers.nth( 1 ).frameLocator( 'iframe' ).locator( '#result' )
+	).toHaveText( 'blocked,blocked,blocked,blocked,blocked' );
+	await expect(
+		wrappers.nth( 0 ).frameLocator( 'iframe' ).locator( '#secret' )
+	).toHaveText( 'Sibling sentinel' );
+	await expect( page.locator( '#host-secret' ) ).toHaveText(
+		'Host sentinel'
+	);
+	expect(
+		await page.evaluate( () =>
+			window.localStorage.getItem( 'wpex-fixture' )
+		)
+	).toBe( 'host-value' );
+} );
+
+test( 'F02-B03: wrapped form, new window and download remain contained', async ( {
+	page,
+	request,
+} ) => {
+	const before = await ( await request.get( '/probe-results' ) ).json();
+	let popups = 0;
+	let downloads = 0;
+	page.on( 'popup', () => popups++ );
+	page.on( 'download', () => downloads++ );
+	await page.evaluate( () => {
+		const url = window.location.origin + '/probe-network';
+		window.mountWrappedFixture(
+			'<form action="' +
+				url +
+				'" target="_top"><button>Submit</button></form><a href="' +
+				url +
+				'?popup" target="_blank">Open</a><a href="data:text/plain,local-fixture" download="fixture.txt">Download</a>'
+		);
+	} );
+	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	await inner.getByRole( 'button', { name: 'Submit' } ).click();
+	await inner.getByRole( 'link', { name: 'Open' } ).click();
+	await inner.getByRole( 'link', { name: 'Download' } ).click();
+	await page.waitForTimeout( 1000 );
+	expect( popups ).toBe( 0 );
+	expect( downloads ).toBe( 0 );
+	await expect( page ).toHaveURL( /fixtures\/runtime\.html$/ );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		before
+	);
+} );
+
+test( 'F02-B03: wrapped worker and additional HTTP resource loads remain blocked', async ( {
+	page,
+	request,
+} ) => {
+	const before = await ( await request.get( '/probe-results' ) ).json();
+	await page.evaluate( () => {
+		const target = window.location.origin + '/probe-network';
+		window.mountWrappedFixture(
+			'<p id="result">pending</p><script>const url=' +
+				JSON.stringify( target ) +
+				';const style=document.createElement("link");style.rel="stylesheet";style.href=url+"?style";document.head.append(style);const script=document.createElement("script");script.src=url+"?script";document.body.append(script);const frame=document.createElement("iframe");frame.src=url+"?frame";document.body.append(frame);try{navigator.sendBeacon(url+"?beacon","local-fixture")}catch(e){}try{const worker=new Worker(URL.createObjectURL(new Blob(["postMessage(1)"],{type:"text/javascript"})));worker.onmessage=()=>document.querySelector("#result").textContent="started";worker.onerror=()=>document.querySelector("#result").textContent="blocked"}catch(e){document.querySelector("#result").textContent="blocked"}</script>'
+		);
+	} );
+	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	await expect( inner.locator( '#result' ) ).toHaveText( 'blocked' );
+	await page.waitForTimeout( 1000 );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		before
+	);
+	await request.post( '/probe-network?post-control', {
+		data: 'local-fixture',
+	} );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual( [
+		...before,
+		'/probe-network?post-control',
+	] );
+} );
+
+test( 'F02-B04: frame messages do not control host viewport or DOM', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		window.mountWrappedFixture(
+			'<button>Send test message</button><script>document.querySelector("button").onclick=()=>{top.postMessage({type:"resize",height:2000},"*");top.postMessage({type:"preview-error",message:"Fixture message"},"*");document.querySelector("button").textContent="Sent"}</script>'
+		);
+	} );
+	const outer = page.locator( '#frames > iframe' );
+	const inner = outer.contentFrame().frameLocator( 'iframe' );
+	await inner.getByRole( 'button', { name: 'Send test message' } ).click();
+	await expect( inner.getByRole( 'button' ) ).toHaveText( 'Sent' );
+	await expect( outer ).toHaveCSS( 'height', '360px' );
+	await expect( page.locator( '#host-secret' ) ).toHaveText(
+		'Host sentinel'
+	);
+	await expect( page.getByText( 'Fixture message' ) ).toHaveCount( 0 );
+} );
