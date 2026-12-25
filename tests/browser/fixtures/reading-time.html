@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Reading time explorer</title>
+	<style>
+		body { margin: 8px; font: 16px system-ui, sans-serif; }
+		output { color: rgb(29, 78, 216); font-weight: bold; }
+		label { display: block; }
+	</style>
+</head>
+<body>
+	<h1>Reading time explorer</h1>
+	<label>Words per minute <input type="range" min="100" max="400" step="100" value="200"></label>
+	<p><output>5 minutes</output> for a 1,000-word article.</p>
+	<svg viewBox="0 0 100 12" width="100" height="12" aria-label="Reading time indicator">
+		<rect id="bar" width="50" height="12" fill="royalblue"/>
+	</svg>
+	<canvas width="100" height="12" aria-label="Reading time chart"></canvas>
+	<img alt="Article icon" width="12" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='12'%3E%3Crect%20width='12'%20height='12'%20fill='navy'/%3E%3C/svg%3E">
+	<reading-note></reading-note>
+	<script>
+		const slider = document.querySelector('input');
+		const output = document.querySelector('output');
+		const bar = document.querySelector('#bar');
+		const canvas = document.querySelector('canvas');
+		const ctx = canvas.getContext('2d');
+
+		function update() {
+			const minutes = Math.ceil(1000 / Number(slider.value));
+			output.textContent = minutes + ' minutes';
+			bar.setAttribute('width', String(minutes * 10));
+			ctx.clearRect(0, 0, canvas.width, canvas.height);
+			ctx.fillStyle = '#1d4ed8';
+			ctx.fillRect(0, 0, minutes * 10, canvas.height);
+		}
+		slider.addEventListener('input', update);
+		update();
+
+		customElements.define('reading-note', class extends HTMLElement {
+			connectedCallback() {
+				const root = this.attachShadow({ mode: 'open' });
+				root.innerHTML = '<style>button { font: inherit; }</style><button>Show note</button><p hidden>Reading speeds vary.</p>';
+				root.querySelector('button').addEventListener('click', () => {
+					root.querySelector('p').hidden = false;
+				});
+			}
+		});
+	</script>
+</body>
+</html>
