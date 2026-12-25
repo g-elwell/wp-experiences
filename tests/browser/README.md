@@ -40,7 +40,7 @@ The WordPress suite includes publication and generic-block coverage: reject unau
 
 ## Self-contained HTML profile — compatibility corpus
 
-`fixtures/reading-time.html` is an original repository-authored test fixture (no third-party source, assets or libraries; covered by the repository licence). It is a complete HTML document, not a WordPress component. The shared containing-frame runtime must preserve:
+`fixtures/reading-time.html` is an original repository-authored test fixture (no third-party source, assets or libraries). It is a complete HTML document, not a WordPress component. The shared containing-frame runtime must preserve:
 
 - F02-B01/B07: standards-mode HTML, document title, inline CSS and scripts, native range control, inline SVG, canvas rendering, embedded data image and a Custom Element with open shadow DOM.
 - F02-B05/B07: separate copies maintain independent input and shadow DOM state.
