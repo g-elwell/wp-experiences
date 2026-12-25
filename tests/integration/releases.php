@@ -50,7 +50,7 @@ try {
 	$release    = \WPExperiences\get_experience_release( $draft_id );
 	check( is_string( $release_id ) && null !== $release && $release_id === $release['id'], 'F01-B09: explicit durable release identity' );
 	check( 'draft' === get_post_status( $draft_id ), 'F01-B01: definition stays private' );
-	check( array( 'index.html' => $sample ) === $release['source'], 'F01-B06: source snapshot is canonical' );
+	check( $sample === $release['source'], 'F01-B06: source snapshot is canonical' );
 	check( \WPExperiences\publish_experience_release( $draft_id ) === $release_id, 'F01-B09: unchanged approval is idempotent' );
 	$choice = array(
 		'id'    => $draft_id,
@@ -73,7 +73,7 @@ try {
 
 	// Simulate a damaged snapshot; the renderer must not execute its contents.
 	$damaged           = $release;
-	$damaged['source'] = array( 'index.html' => '<p>Unexpected snapshot</p>' );
+	$damaged['source'] = '<p>Unexpected snapshot</p>';
 	update_post_meta( $draft_id, '_wpex_release', wp_slash( $damaged ) );
 	check( null === \WPExperiences\get_experience_release( $draft_id ) && '' === $render( $draft_id ), 'F02: unrecognised snapshot fails closed' );
 } finally {

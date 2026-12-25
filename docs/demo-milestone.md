@@ -4,7 +4,7 @@ Agreed 24 December 2026. Feature contracts remain authoritative; milestones cut 
 
 ## M02 — Create and preview an Experience
 
-Deliver the smallest usable WordPress authoring journey: an administrator opens Experiences, pastes self-contained HTML (inline CSS and JS), previews it safely, saves a draft, reopens and edits it. No AI dependency. Use one self-contained HTML document as the canonical source. Accept direct file import/export as well as paste; preserve existing single-file revisions and releases. Reject new multi-file writes and preserve legacy records.
+Deliver the smallest usable WordPress authoring journey: an administrator opens Experiences, pastes self-contained HTML (inline CSS and JS), previews it safely, saves a draft, reopens and edits it. No AI dependency. Use one self-contained HTML document as the canonical source. Accept direct file import/export as well as paste, with revision-enabled string source and separate release snapshots. No legacy formats or migration are required in this phase.
 
 Implement in focused, reviewable increments:
 

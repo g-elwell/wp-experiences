@@ -68,17 +68,13 @@ function render_experience_editor(): void {
 	$post_id = isset( $_GET['experience_id'] ) && is_string( $_GET['experience_id'] ) ? absint( $_GET['experience_id'] ) : 0;
 	$title   = '';
 	$html    = '';
-	$source  = array();
 	if ( $post_id ) {
 		if ( ! can_edit_experience_draft( $post_id ) ) {
 			wp_die( esc_html__( 'Cannot edit this experience.', 'wp-experiences' ), '', array( 'response' => 403 ) );
 		}
 		$source = get_post_meta( $post_id, '_wpex_source', true );
-		if ( is_array( $source ) && array_diff_key( $source, array( 'index.html' => '' ) ) ) {
-			wp_die( esc_html__( 'Multi-file experiences cannot be edited in this editor yet.', 'wp-experiences' ) );
-		}
-		$title = (string) get_post_field( 'post_title', $post_id, 'raw' );
-		$html  = is_array( $source ) && isset( $source['index.html'] ) && is_string( $source['index.html'] ) ? $source['index.html'] : '';
+		$title  = (string) get_post_field( 'post_title', $post_id, 'raw' );
+		$html   = is_string( $source ) ? $source : '';
 	}
 
 	$drafts = get_posts(
@@ -166,7 +162,7 @@ function render_experience_editor(): void {
 				<input type="hidden" name="action" value="wpex_publish_release">
 				<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 				<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
-				<button type="submit" class="button button-primary" <?php disabled( ! is_bundled_calculator( $source ) ); ?>><?php esc_html_e( 'Publish saved example', 'wp-experiences' ); ?></button>
+				<button type="submit" class="button button-primary" <?php disabled( ! is_bundled_calculator( $html ) ); ?>><?php esc_html_e( 'Publish saved example', 'wp-experiences' ); ?></button>
 			</form>
 		<?php endif; ?>
 	</div>

@@ -39,7 +39,7 @@ function register_experience_post_type(): void {
 		'wpex_experience',
 		'_wpex_source',
 		array(
-			'type'              => 'object',
+			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => false,
 			'revisions_enabled' => true,
@@ -90,19 +90,15 @@ function grant_experience_capabilities(): void {
 /**
  * Validate browser-ready source without rewriting executable text.
  *
- * @param mixed $source Candidate single-document source map.
+ * @param mixed $source Candidate HTML document.
  * @return bool
  */
 function validate_experience_source( mixed $source ): bool {
-	if ( ! is_array( $source ) || 1 !== count( $source ) || ! isset( $source['index.html'] ) || ! is_string( $source['index.html'] ) || '' === trim( $source['index.html'] ) ) {
-		return false;
-	}
-
-	$html = $source['index.html'];
-
-	return strlen( $html ) <= 2 * 1024 * 1024
-		&& ! str_contains( $html, "\0" )
-		&& 1 === preg_match( '//u', $html );
+	return is_string( $source )
+		&& '' !== trim( $source )
+		&& strlen( $source ) <= 2 * 1024 * 1024
+		&& ! str_contains( $source, "\0" )
+		&& 1 === preg_match( '//u', $source );
 }
 
 /**
@@ -117,15 +113,11 @@ function save_experience_source( int $post_id, mixed $source ): true|\WP_Error {
 		return new \WP_Error( 'wpex_forbidden', __( 'Cannot edit this experience.', 'wp-experiences' ) );
 	}
 
-	if ( ! validate_experience_source( $source ) || ! is_array( $source ) ) {
+	if ( ! validate_experience_source( $source ) || ! is_string( $source ) ) {
 		return new \WP_Error( 'wpex_invalid_source', __( 'Invalid experience source.', 'wp-experiences' ) );
 	}
 
 	$previous = get_post_meta( $post_id, '_wpex_source', true );
-	// Legacy multi-file records must not lose source through a single-file write.
-	if ( is_array( $previous ) && array_diff_key( $previous, array( 'index.html' => '' ) ) ) {
-		return new \WP_Error( 'wpex_multi_file', __( 'Legacy multi-file experiences must be converted separately before editing.', 'wp-experiences' ) );
-	}
 	if ( $previous === $source ) {
 		return true;
 	}
