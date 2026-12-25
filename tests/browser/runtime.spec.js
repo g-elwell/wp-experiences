@@ -1,3 +1,5 @@
+const { readFileSync } = require( 'node:fs' );
+const { join } = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 
 test.beforeEach( async ( { page } ) => {
@@ -379,4 +381,101 @@ test( 'F02-B04: frame messages do not control host viewport or DOM', async ( {
 		'Host sentinel'
 	);
 	await expect( page.getByText( 'Fixture message' ) ).toHaveCount( 0 );
+} );
+
+test( 'F02-B01/B02/B07: full HTML experience renders inline styles, graphics and controls', async ( {
+	page,
+} ) => {
+	const source = readFileSync(
+		join( __dirname, 'fixtures', 'reading-time.html' ),
+		'utf8'
+	);
+	await page.evaluate(
+		( html ) => window.mountWrappedFixture( html ),
+		source
+	);
+
+	const outer = page.locator( '#frames > iframe' );
+	const innerFrame = outer.contentFrame().locator( 'iframe' );
+	const inner = innerFrame.contentFrame();
+	await expect( outer ).toHaveAttribute( 'sandbox', 'allow-scripts' );
+	await expect( innerFrame ).toHaveAttribute( 'sandbox', 'allow-scripts' );
+	await expect( outer ).toHaveAttribute( 'referrerpolicy', 'no-referrer' );
+	await expect( innerFrame ).toHaveAttribute(
+		'referrerpolicy',
+		'no-referrer'
+	);
+	await expect( inner.getByRole( 'heading' ) ).toHaveText(
+		'Reading time explorer'
+	);
+	const output = inner.locator( 'output' );
+	await expect( output ).toHaveText( '5 minutes' );
+	await expect( output ).toHaveCSS( 'color', 'rgb(29, 78, 216)' );
+	expect(
+		await output.evaluate( ( element ) => element.ownerDocument.compatMode )
+	).toBe( 'CSS1Compat' );
+	expect(
+		await output.evaluate( ( element ) => element.ownerDocument.title )
+	).toBe( 'Reading time explorer' );
+	const image = inner.getByRole( 'img', { name: 'Article icon' } );
+	await expect
+		.poll( () => image.evaluate( ( element ) => element.naturalWidth ) )
+		.toBe( 12 );
+	await expect( inner.locator( '#bar' ) ).toHaveAttribute( 'width', '50' );
+	const slider = inner.getByRole( 'slider', { name: 'Words per minute' } );
+	await slider.press( 'End' );
+	await expect( output ).toHaveText( '3 minutes' );
+	await expect( inner.locator( '#bar' ) ).toHaveAttribute( 'width', '30' );
+	expect(
+		await inner.locator( 'canvas' ).evaluate( ( canvas ) => {
+			const context = canvas.getContext( '2d' );
+			return [
+				context.getImageData( 10, 5, 1, 1 ).data[ 3 ],
+				context.getImageData( 40, 5, 1, 1 ).data[ 3 ],
+			];
+		} )
+	).toEqual( [ 255, 0 ] );
+	await inner.getByRole( 'button', { name: 'Show note' } ).click();
+	await expect( inner.getByText( 'Reading speeds vary.' ) ).toBeVisible();
+} );
+
+test( 'F02-B05/B07: full HTML experiences retain independent shadow DOM and input state', async ( {
+	page,
+} ) => {
+	const source = readFileSync(
+		join( __dirname, 'fixtures', 'reading-time.html' ),
+		'utf8'
+	);
+	await page.evaluate( ( html ) => {
+		window.mountWrappedFixture( html );
+		window.mountWrappedFixture( html );
+	}, source );
+	const wrappers = page.frameLocator( '#frames > iframe' );
+	const first = wrappers.nth( 0 ).frameLocator( 'iframe' );
+	const second = wrappers.nth( 1 ).frameLocator( 'iframe' );
+	await expect( second.locator( 'output' ) ).toHaveText( '5 minutes' );
+	await first.getByRole( 'slider' ).press( 'End' );
+	await first.getByRole( 'button', { name: 'Show note' } ).click();
+	await expect( first.locator( 'output' ) ).toHaveText( '3 minutes' );
+	await expect( first.getByText( 'Reading speeds vary.' ) ).toBeVisible();
+	await expect( second.locator( 'output' ) ).toHaveText( '5 minutes' );
+	await expect( second.getByText( 'Reading speeds vary.' ) ).toBeHidden();
+} );
+
+test( 'F02-B06: invalid or oversized UTF-8 source creates no viewport', async ( {
+	page,
+} ) => {
+	const errors = await page.evaluate( () => {
+		const sources = [ null, '  ', 'é'.repeat( 1024 * 1024 + 1 ) ];
+		return sources.map( ( source ) => {
+			try {
+				window.mountWrappedFixture( source );
+				return 'mounted';
+			} catch ( error ) {
+				return error.name;
+			}
+		} );
+	} );
+	expect( errors ).toEqual( [ 'TypeError', 'TypeError', 'RangeError' ] );
+	await expect( page.locator( '#frames > iframe' ) ).toHaveCount( 0 );
 } );

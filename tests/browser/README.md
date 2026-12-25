@@ -37,3 +37,16 @@ The additional six runtime cases exercise the size bounds/state, script/rejectio
 ## Curated publication demo (M03a)
 
 The WordPress suite includes publication and generic-block coverage: reject unauthorised and nonce-less publication, explicit snapshot creation, draft edits preserving the published release, select the released identity in Gutenberg as a normal editor, and render two independent instances on an anonymous public page. WP-CLI release tests also cover invalid candidates, corrupted snapshots and the private definition boundary. General-purpose preview and publication are still gated.
+
+## Self-contained HTML profile — compatibility corpus
+
+`fixtures/reading-time.html` is an original repository-authored test fixture (no third-party source, assets or libraries). It is a complete HTML document, not a WordPress component. The shared containing-frame runtime must preserve:
+
+- F02-B01/B07: standards-mode HTML, document title, inline CSS and scripts, native range control, inline SVG, canvas rendering, embedded data image and a Custom Element with open shadow DOM.
+- F02-B05/B07: separate copies maintain independent input and shadow DOM state.
+- F02-B02: both runtime frames retain exactly `sandbox="allow-scripts"` and `referrerpolicy="no-referrer"`.
+- F02-B06: invalid, blank and over-limit UTF-8 source is rejected before a viewport is mounted.
+
+Initially supported profile: self-contained HTML/CSS/JS and inline or data-URL images only, subject to the existing sandbox and CSP. External scripts, styles, fonts, images, network calls, workers and nested remote frames are not supported. This fixture is a first compatibility sample, not evidence of compatibility with all arbitrary HTML or third-party artefacts.
+
+No runtime policy, authoring permission or publication gate changes accompany these tests. The remaining M02 gate above still applies; a passing compatibility corpus does not establish universal network or resource isolation. A host CSP that forbids the inline scripts required by this candidate can also prevent rendering; the plugin must not relax host policy.
