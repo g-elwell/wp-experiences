@@ -383,14 +383,17 @@ test( 'F02-B04: frame messages do not control host viewport or DOM', async ( {
 	await expect( page.getByText( 'Fixture message' ) ).toHaveCount( 0 );
 } );
 
-test( 'F02-B01/B07: full HTML experience renders inline styles, graphics and controls', async ( {
+test( 'F02-B01/B02/B07: full HTML experience renders inline styles, graphics and controls', async ( {
 	page,
 } ) => {
 	const source = readFileSync(
 		join( __dirname, 'fixtures', 'reading-time.html' ),
 		'utf8'
 	);
-	await page.evaluate( ( html ) => window.mountWrappedFixture( html ), source );
+	await page.evaluate(
+		( html ) => window.mountWrappedFixture( html ),
+		source
+	);
 
 	const outer = page.locator( '#frames > iframe' );
 	const innerFrame = outer.contentFrame().locator( 'iframe' );
