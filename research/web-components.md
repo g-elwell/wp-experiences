@@ -19,7 +19,7 @@ Retain HTML-first, framework-agnostic architecture. Web Components are a useful 
 
 ## Progressive compatibility
 
-Basic: browser-ready HTML entry point, available resources, independent rendering, responsive layout and compliance with host policy. Single HTML file is sufficient; existing index.html/style.css/script.js support remains appropriate. No mandatory manifest, schema, Custom Element or AI conversion.
+Basic: browser-ready HTML entry point, available resources, independent rendering, responsive layout and compliance with host policy. Single HTML file is sufficient. Decision update: single-document HTML is now canonical; the earlier multi-file proposal is retained below only as research for possible future adapters. No mandatory manifest, schema, Custom Element or AI conversion.
 
 Configurable: optional JSON-compatible editorial values, explicit approved schema and documented mapping to attributes/properties or an HTML initialization adapter. Distinguish editorial configuration (persisted per block), visitor state (transient) and host context (theme/permissions/width). Prefer explicit schema, then CEM as discovery input, then static analysis/AI suggestions with author approval. No metadata means publish unchanged. JSON Schema cannot itself define how values are delivered; test safely serialized JSON initialization versus messaging before specifying a contract. Do not interpolate untrusted values into executable source or markup.
 

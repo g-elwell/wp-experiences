@@ -4,7 +4,7 @@ Agreed 24 December 2026. Feature contracts remain authoritative; milestones cut 
 
 ## M02 — Create and preview an Experience
 
-Deliver the smallest usable WordPress authoring journey: an administrator opens Experiences, pastes self-contained HTML (inline CSS and JS), previews it safely, saves a draft, reopens and edits it. No AI dependency. Retain existing multi-file storage; defer multi-file execution.
+Deliver the smallest usable WordPress authoring journey: an administrator opens Experiences, pastes self-contained HTML (inline CSS and JS), previews it safely, saves a draft, reopens and edits it. No AI dependency. Use one self-contained HTML document as the canonical source. Accept direct file import/export as well as paste; preserve existing single-file revisions and releases. Reject new multi-file writes and preserve legacy records.
 
 Implement in focused, reviewable increments:
 
@@ -40,6 +40,6 @@ After the M02 security gate, extend the same release and block infrastructure to
 
 Exercise independently authored licensed artifacts, measure compatibility, usability and performance. Prioritise configuration, theme integration, reuse and AI authoring based on observed friction.
 
-Deferred: schema extraction, advanced restoration, usage indexing, ZIP/remote imports, multi-file execution, specialised Web Component tooling, external hosting, sharing and AI integration. HTML-first remains the baseline; Web Components optional. No new feature areas or build service.
+Deferred: schema extraction, advanced restoration, usage indexing, ZIP/remote import adapters, multi-file execution, specialised Web Component tooling, external hosting, sharing and AI integration. HTML-first remains the baseline; Web Components optional. No new feature areas or build service.
 
 Follow AGENTS.md, engineering conventions and existing contracts. Use focused PRs and pinned status summaries; verify CI and actual merge status. No auto-merge without explicit policy.

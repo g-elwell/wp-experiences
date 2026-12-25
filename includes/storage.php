@@ -90,26 +90,19 @@ function grant_experience_capabilities(): void {
 /**
  * Validate browser-ready source without rewriting executable text.
  *
- * @param mixed $source Candidate filename-to-content map.
+ * @param mixed $source Candidate single-document source map.
  * @return bool
  */
 function validate_experience_source( mixed $source ): bool {
-	if ( ! is_array( $source ) || ! isset( $source['index.html'] ) || ! is_string( $source['index.html'] ) || '' === trim( $source['index.html'] ) ) {
+	if ( ! is_array( $source ) || 1 !== count( $source ) || ! isset( $source['index.html'] ) || ! is_string( $source['index.html'] ) || '' === trim( $source['index.html'] ) ) {
 		return false;
 	}
 
-	$bytes = 0;
-	foreach ( $source as $filename => $contents ) {
-		if ( ! in_array( $filename, array( 'index.html', 'style.css', 'script.js' ), true ) || ! is_string( $contents ) ) {
-			return false;
-		}
-		if ( str_contains( $contents, "\0" ) || 1 !== preg_match( '//u', $contents ) ) {
-			return false;
-		}
-		$bytes += strlen( $contents );
-	}
+	$html = $source['index.html'];
 
-	return $bytes <= 2 * 1024 * 1024;
+	return strlen( $html ) <= 2 * 1024 * 1024
+		&& ! str_contains( $html, "\0" )
+		&& 1 === preg_match( '//u', $html );
 }
 
 /**
@@ -129,6 +122,10 @@ function save_experience_source( int $post_id, mixed $source ): true|\WP_Error {
 	}
 
 	$previous = get_post_meta( $post_id, '_wpex_source', true );
+	// Legacy multi-file records must not lose source through a single-file write.
+	if ( is_array( $previous ) && array_diff_key( $previous, array( 'index.html' => '' ) ) ) {
+		return new \WP_Error( 'wpex_multi_file', __( 'Legacy multi-file experiences must be converted separately before editing.', 'wp-experiences' ) );
+	}
 	if ( $previous === $source ) {
 		return true;
 	}

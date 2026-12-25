@@ -45,7 +45,11 @@ try {
 		'index.html' => $next,
 		'style.css'  => 'p { color: red; }',
 	);
-	check( true === \WPExperiences\save_experience_source( $draft_id, $multi ), 'F01-B03: multi-file fixture' );
+	check( is_wp_error( \WPExperiences\save_experience_source( $draft_id, $multi ) ), 'F01-B03: reject new multi-file writes' );
+	check( get_post_meta( $draft_id, '_wpex_source', true ) === array( 'index.html' => $next ), 'F01-B03: rejected write preserves source' );
+	// Simulate a record persisted by the previous storage contract.
+	update_post_meta( $draft_id, '_wpex_source', wp_slash( $multi ) );
+	check( is_wp_error( \WPExperiences\save_experience_source( $draft_id, array( 'index.html' => $source ) ) ), 'F01-B03: storage cannot overwrite legacy files' );
 	check( is_wp_error( \WPExperiences\save_experience_draft( $draft_id, 'Edited', $source ) ), 'F05-B01: single-file editor rejects multi-file draft' );
 	check( get_post_meta( $draft_id, '_wpex_source', true ) === $multi, 'F05-B01: other files preserved' );
 } finally {

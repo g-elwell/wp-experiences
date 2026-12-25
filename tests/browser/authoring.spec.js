@@ -1,4 +1,5 @@
 const { test, expect } = require( '@playwright/test' );
+const { Buffer } = require( 'buffer' );
 
 const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
 
@@ -226,4 +227,63 @@ test( 'F02-B02/B03: local WordPress observer sees no requests from the wrapped f
 	const after = await ( await page.request.get( results ) ).json();
 	expect( after.data.count ).toBe( before );
 	await expect( page ).toHaveURL( /page=wpex-experiences/ );
+} );
+
+test( 'F05-B01: import and download a standalone HTML document without execution', async ( {
+	page,
+} ) => {
+	await logIn( page, 'admin', 'password' );
+	await page.goto( editorUrl );
+	const source = page.getByLabel( 'HTML source' );
+	const input = page.getByLabel( 'Import HTML file' );
+	const download = page.getByRole( 'button', { name: 'Download HTML' } );
+	const html =
+		'<!doctype html><html lang="en"><head><style>p{color:red}</style></head><body><p>£</p><script>window.__wpexExecuted = true;</script></body></html>';
+
+	await expect( download ).toBeDisabled();
+	await input.setInputFiles( {
+		name: 'experience.html',
+		mimeType: 'text/html',
+		buffer: Buffer.from( [ 0xff ] ),
+	} );
+	await expect( page.locator( '#wpex-file-status' ) ).toHaveText(
+		'Choose a non-empty UTF-8 HTML file up to 2 MiB.'
+	);
+	await expect( source ).toHaveValue( '' );
+
+	await input.setInputFiles( {
+		name: 'experience.html',
+		mimeType: 'text/html',
+		buffer: Buffer.from( html ),
+	} );
+	await expect( source ).toHaveValue( html );
+	await expect( input ).toBeDisabled();
+	await expect( download ).toBeEnabled();
+	await expect(
+		page.getByRole( 'button', { name: 'Preview example' } )
+	).toBeDisabled();
+	expect(
+		await page.evaluate( () => window.__wpexExecuted )
+	).toBeUndefined();
+
+	const downloaded = page.waitForEvent( 'download' );
+	await download.click();
+	const file = await downloaded;
+	expect( file.suggestedFilename() ).toBe( 'index.html' );
+	const stream = await file.createReadStream();
+	const chunks = [];
+	for await ( const chunk of stream ) {
+		chunks.push( chunk );
+	}
+	expect( Buffer.concat( chunks ).toString( 'utf8' ) ).toBe( html );
+
+	await page
+		.getByLabel( 'Title', { exact: true } )
+		.fill( 'Imported document' );
+	await page.getByRole( 'button', { name: 'Save draft' } ).click();
+	await expect( page ).toHaveURL( /experience_id=\d+/ );
+	await expect( source ).toHaveValue( html );
+	expect(
+		await page.evaluate( () => window.__wpexExecuted )
+	).toBeUndefined();
 } );

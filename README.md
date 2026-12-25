@@ -31,7 +31,7 @@ The project is WordPress-first as a product and web-first as an architecture. Ex
 
 The first slice is intentionally small:
 
-- Create a draft from self-contained HTML with inline CSS and JavaScript in **Experiences**.
+- Create a draft by importing or pasting a single standalone HTML document with embedded CSS and JavaScript in **Experiences**. Download the current editor source as index.html. Existing fragments are accepted; separate CSS/JS files are not a supported new source format.
 - Save, reopen and edit source in a private WordPress library.
 - Preserve imported or edited source as text without executing it in the WordPress admin.
 - Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Switch between standard and tall preview sizes without resetting the calculator. Editing the example closes and disables preview.
