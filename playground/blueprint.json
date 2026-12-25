@@ -19,7 +19,7 @@
     },
     {
       "step": "runPHP",
-      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\nwp_set_current_user( 1 );\nif ( ! function_exists( 'WPExperiences\\\\save_experience_draft' ) ) {\n    throw new RuntimeException( 'WP Experiences failed to activate.' );\n}\n$source = WPExperiences\\bundled_calculator_source();\nif ( '' === $source ) {\n    throw new RuntimeException( 'Bundled calculator source is unavailable.' );\n}\n$id = WPExperiences\\save_experience_draft( 0, 'Discount calculator', $source );\nif ( is_wp_error( $id ) || 'draft' !== get_post_status( $id ) || array( 'index.html' => $source ) !== get_post_meta( $id, '_wpex_source', true ) ) {\n    throw new RuntimeException( 'Could not seed the example Experience draft.' );\n}\nupdate_option( 'blogname', 'WP Experiences Playground' );"
+      "code": "<?php\nrequire_once '/wordpress/wp-load.php';\nwp_set_current_user( 1 );\nif ( ! function_exists( 'WPExperiences\\\\save_experience_draft' ) ) {\n    throw new RuntimeException( 'WP Experiences failed to activate.' );\n}\n$source = WPExperiences\\bundled_calculator_source();\nif ( '' === $source ) {\n    throw new RuntimeException( 'Bundled calculator source is unavailable.' );\n}\n$id = WPExperiences\\save_experience_draft( 0, 'Discount calculator', $source );\nif ( is_wp_error( $id ) || 'draft' !== get_post_status( $id ) || $source !== get_post_meta( $id, '_wpex_source', true ) ) {\n    throw new RuntimeException( 'Could not seed the example Experience draft.' );\n}\nupdate_option( 'blogname', 'WP Experiences Playground' );"
     }
   ]
 }

@@ -33,15 +33,19 @@ if ( ! is_int( $experience_id ) || $experience_id <= 0 ) {
 }
 
 try {
-	$source = array( 'index.html' => '<script>const x = "a\\b";</script>' );
+	$source = '<!doctype html><html lang="en"><head><style>p{color:red}</style></head><body><p>£</p><script>const x = "a\\b";</script></body></html>';
 	check( true === \WPExperiences\save_experience_source( $experience_id, $source ), 'F01-B03: save source' );
 	check( get_post_meta( $experience_id, '_wpex_source', true ) === $source, 'F01-B03: exact source round trip' );
-	check( is_wp_error( \WPExperiences\save_experience_source( $experience_id, array( '../index.html' => 'bad' ) ) ), 'F01-B03: reject invalid files' );
+	check( is_wp_error( \WPExperiences\save_experience_source( $experience_id, array( 'index.html' => 'bad' ) ) ), 'F01-B03: reject non-string source' );
 	check( get_post_meta( $experience_id, '_wpex_source', true ) === $source, 'F01-B03: invalid save preserves source' );
+	check( ! \WPExperiences\validate_experience_source( ' ' ), 'F01-B03: reject empty document' );
+	check( ! \WPExperiences\validate_experience_source( str_repeat( 'a', 2 * 1024 * 1024 + 1 ) ), 'F01-B03: reject oversized source' );
+	check( ! \WPExperiences\validate_experience_source( "invalid\0" ), 'F01-B03: reject NUL bytes' );
+	check( ! \WPExperiences\validate_experience_source( "\xff" ), 'F01-B03: reject invalid UTF-8' );
 	wp_set_current_user( 0 );
-	check( is_wp_error( \WPExperiences\save_experience_source( $experience_id, array( 'index.html' => 'unauthorised' ) ) ), 'F01-B02: deny anonymous write' );
+	check( is_wp_error( \WPExperiences\save_experience_source( $experience_id, 'unauthorised' ) ), 'F01-B02: deny anonymous write' );
 	wp_set_current_user( $admins[0]->ID );
-	$next = array( 'index.html' => '<p>Second revision</p>' );
+	$next = '<p>Second revision</p>';
 	check( true === \WPExperiences\save_experience_source( $experience_id, $next ), 'F01-B03: save second source' );
 	$revisions = wp_get_post_revisions( $experience_id );
 	$found     = false;
