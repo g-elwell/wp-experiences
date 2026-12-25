@@ -2,7 +2,13 @@ const { defineConfig } = require( '@playwright/test' );
 
 module.exports = defineConfig( {
 	testDir: '.',
-	testMatch: 'runtime.spec.js',
+	testMatch: [ 'runtime.spec.js', 'problematic.spec.js' ],
+	// The local HTTP observer uses a shared ledger. Run specs serially.
+	workers: 1,
+	reporter: [
+		[ 'list' ],
+		[ 'json', { outputFile: '../../test-results/runtime-report.json' } ],
+	],
 	webServer: {
 		command: 'python3 server.py',
 		cwd: __dirname,
