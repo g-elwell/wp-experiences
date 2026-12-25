@@ -1,15 +1,9 @@
 const { test, expect } = require( '@playwright/test' );
 const { Buffer } = require( 'buffer' );
 
-const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
+const { logIn } = require( './login' );
 
-async function logIn( page, username, password ) {
-	await page.goto( '/wp-login.php' );
-	await page.locator( '#user_login' ).fill( username );
-	await page.locator( '#user_pass' ).fill( password );
-	await page.locator( '#wp-submit' ).click();
-	await expect( page ).toHaveURL( /\/wp-admin\// );
-}
+const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
 
 test( 'F06-B01/F05-B01: create, reopen and edit HTML without executing it', async ( {
 	page,
