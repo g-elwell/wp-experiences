@@ -6,4 +6,4 @@ Use WordPress APIs and strict quality gates. Keep UI, abilities and services sep
 
 During early development, prefer the simplest current data model; backwards compatibility and migrations are not required unless explicitly requested.
 
-First milestone: import HTML, save, preview and insert into a post (F01, F02, F03, F05, F06). No external hosting or experience build service unless evidence justifies it.
+Current milestone and issue order: docs/demo-milestone.md. Deliver the genuine independently authored HTML-to-published-release journey (F01, F02, F03, F05, F06), after explicit approval of the runtime boundary. Bundled examples and test fixtures must not be production execution dependencies. Check latest main and open PRs before overlapping changes. No external hosting or experience build service unless evidence justifies it and the owner approves.
