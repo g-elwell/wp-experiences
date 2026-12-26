@@ -48,7 +48,9 @@ for ( const authenticated of [ true, false ] ) {
 					const response = await window.fetch( target, {
 						method: 'POST',
 						credentials: 'include',
-						body: new window.URLSearchParams( { _ajax_nonce: nonce } ),
+						body: new window.URLSearchParams( {
+							_ajax_nonce: nonce,
+						} ),
 					} );
 					return {
 						status: response.status,
@@ -79,9 +81,18 @@ for ( const authenticated of [ true, false ] ) {
 					sentinel.id = 'wpex-host-sentinel';
 					sentinel.textContent = 'Host sentinel';
 					host.append( sentinel );
-					document.body.append( host );
-					window.localStorage.setItem( 'wpex-security', 'host-value' );
-					window.sessionStorage.setItem( 'wpex-security', 'host-value' );
+					// Keep the admin probe inside the content column, clear of
+					// WordPress's fixed navigation and toolbar.
+					const content = document.querySelector( '#wpbody-content' );
+					( content || document.body ).append( host );
+					window.localStorage.setItem(
+						'wpex-security',
+						'host-value'
+					);
+					window.sessionStorage.setItem(
+						'wpex-security',
+						'host-value'
+					);
 					document.cookie = 'wpex-security=host-value; path=/';
 					const config = JSON.stringify( {
 						url: new URL( target, window.location.href ).href,
@@ -136,6 +147,7 @@ for ( const authenticated of [ true, false ] ) {
 							input.value = nonce;
 							form.append(input);
 							document.body.append(form);
+							document.querySelector("#submit").textContent = "Submitted";
 							form.submit();
 						};
 						` +
@@ -163,6 +175,9 @@ for ( const authenticated of [ true, false ] ) {
 				inner.getByRole( 'button', { name: 'Sent' } )
 			).toBeVisible();
 			await inner.getByRole( 'button', { name: 'Submit form' } ).click();
+			await expect(
+				inner.getByRole( 'button', { name: 'Submitted' } )
+			).toBeVisible();
 			// Beacon and form submission can be asynchronous. Observe for a
 			// bounded window; the server ledger, not JS errors, is decisive.
 			await actor.waitForTimeout( 1000 );
