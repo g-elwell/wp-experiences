@@ -1,45 +1,60 @@
-# Demo-first delivery plan
+# Delivery plan — general-purpose Experiences
 
-Agreed 24 December 2026. Feature contracts remain authoritative; milestones cut across feature areas. Do not mark contracts complete without evidence. The demo sequence was revised on 24 December: deliver M03a for the bundled example while the general-purpose M02 gate remains open.
+Reprioritised 26 December 2026. Feature contracts remain authoritative; milestones cut across feature areas. This file owns delivery order and milestone acceptance; GitHub issues track implementation. Do not mark contracts complete without evidence.
 
-## M02 — Create and preview an Experience
+## Current milestone — a genuine author-to-reader vertical slice (M02 + M03b)
 
-Deliver the smallest usable WordPress authoring journey: an administrator opens Experiences, pastes self-contained HTML (inline CSS and JS), previews it safely, saves a draft, reopens and edits it. No AI dependency. Use one self-contained HTML document as the canonical source. Accept direct file import/export as well as paste, with revision-enabled string source and separate release snapshots. No legacy formats or migration are required in this phase.
+The curated M03a demo proved draft persistence, interactive preview of the bundled calculator, explicit publication, a Gutenberg picker and public execution. These are real but intentionally constrained: preview and publication require the exact bundled example and the public runtime mounts packaged source. PR #11 added classified problematic-code tests, not approval of general execution. The next product milestone removes those example-only dependencies **after** the security boundary is agreed.
 
-Implement in focused, reviewable increments:
+Success means an administrator can bring an independently authored, self-contained HTML document (inline CSS/JS), preview the actual unsaved source, save and reopen it, explicitly publish the saved source, choose the released Experience in Gutenberg and experience its actual interaction on the anonymous public page. Subsequent draft edits must not change the published result.
 
-1. Runtime harness and browser tests (F02): use repository-controlled calculator, quiz and Custom Element fixtures. Investigate opaque-origin sandboxed iframe with scripts but without same-origin, restrictive CSP and minimal validated messaging. Test in authenticated WordPress and public contexts. Do not expose arbitrary source execution until the security gate is satisfied.
-2. Minimal authoring and persistence (F01/F05/F06): native administrator screen, plain source textarea, title, explicit preview and draft save/reopen. Reuse storage service, enforce capabilities and nonces, preserve exact source, escape source in host UI. Preview unsaved changes without publishing. Keep arbitrary preview disabled until increment 1 passes its gate.
-3. Integrate and demonstrate: create, preview, save, reopen, edit and preview again using real self-contained artifacts. Add end-to-end tests and record limitations. No public execution endpoint or block publication yet.
+A capability must not be considered complete if it only works with a repository-controlled example. Test fixtures and optional bundled starter examples are permitted; production behavior must not depend on fixture identity, source equality or substitute content. A green diagnostic is not evidence of a guaranteed security property.
 
-### Security gate
+### Delivery order
+
+| Priority | Work | Tracking |
+| --- | --- | --- |
+| P0 | Agree and verify runtime boundary (M02) | [#14](https://github.com/g-elwell/wp-experiences/issues/14) |
+| P1 | General-purpose preview of actual editor source (M02) | [#15](https://github.com/g-elwell/wp-experiences/issues/15) |
+| P1 | General-purpose publication and rendering of actual release source (M03b) | [#16](https://github.com/g-elwell/wp-experiences/issues/16) |
+| P1 | Verify complete independently authored journey | [#17](https://github.com/g-elwell/wp-experiences/issues/17) |
+| P2 | Improve runtime failure and fallback handling | [#18](https://github.com/g-elwell/wp-experiences/issues/18) |
+| P2 (parallel) | Side-by-side editor design and usability | [PR #13](https://github.com/g-elwell/wp-experiences/pull/13) |
+
+P0 blocks enabling general preview and publication. P1 issues follow the approved boundary and are ordered by dependency; publication and rendering may be separate internal increments, but must not expose a publishable release without a functioning renderer. P2 work can proceed where independent. Safety defects or failures of P1 acceptance are blockers regardless of priority. Coordinate with open PRs, inspect latest main and changed paths, and avoid unrelated refactors. Keep existing gates while the security decision is outstanding; do not delay independent design work unnecessarily. The editor design should stay source-agnostic and preserve existing permissions, lifecycle and form semantics.
+
+### P0 — Security gate (M02)
 
 Treat all source as untrusted. Source validation is not runtime isolation. Test actual attempted side effects: parent DOM and credentials, authenticated WP operations, network and resource loading (including same-origin), self-navigation and exfiltration, top navigation, forms, popups, downloads, storage, workers, unsafe serialization, message spoofing and cross-instance isolation. Validate message source/lifecycle/schema/size/rate; null origin is not authentication. No privileged API proxy or host secrets. Test Chromium, Firefox and WebKit; document browser coverage and residual risks, including CPU/memory exhaustion. Default deny network. If the boundary cannot meet requirements, stop arbitrary execution and report reproducible evidence; investigate alternatives, seeking approval before requiring separate-origin hosting. Do not weaken policy to make fixtures pass.
 
-### Acceptance
+Review the evidence from PR #11 and [the runtime test matrix](../tests/browser/README.md), including open network/transport coverage and the resource-exhaustion residual risk. Map required guarantees to evidence with positive controls where applicable, distinguish required blocking from required locally observable diagnostics and non-guaranteed observations, and record browser-specific limits. No hard independent CPU/memory quota is available from the current sandbox; do not claim one or run unbounded stress in ordinary CI. Document the supported profile and remaining risks in the existing docs, and obtain explicit owner approval of any residual risks or changes to trust/isolation requirements before widening execution. If the boundary is not accepted, stop and report blockers and alternatives. This plan does not itself authorise removal of the gates.
 
-- Functional fixtures execute and maintain independent state; bounded responsive sizing and error handling.
-- Administrator can complete the authoring journey; unauthorized users cannot manage source.
-- Unsaved preview does not change stored source; draft edits do not publish anything.
-- Security gate passes before arbitrary preview is enabled.
-- Tests map to F01-B01–B03, relevant F02 contracts, F05-B01 and F06-B01; record partial coverage explicitly.
-- Commit dependency lockfiles and use reproducible CI installs; preserve existing quality checks. Report unrun checks.
-- Update feature status and architectural rationale with evidence. Keep mandatory agent context small.
+### P1 — General-purpose preview (M02)
 
-## M03a — Curated publication and embedding demo
+Use one standalone HTML document as canonical source. Accept direct file import/export and paste, with revision-enabled string source. Reuse the real draft service, capability and nonce checks. Preview the actual current editor document within the approved shared runtime without implicit persistence/publication. Source must stay inert in the host UI; unsupported content or execution failure must be handled honestly. Do not add AI, package conversion, external hosting or a build service to this slice. Test actual interaction, changed unsaved source, save/reopen and independent instances in WordPress.
 
-Before general-purpose execution, explicitly approve a stable release snapshot for the exact versioned repository-owned calculator only. Select the published identity using a generic dynamic Gutenberg block and render the bundled artifact publicly using the existing contained runtime. Candidate edits remain private and cannot mutate the release. Test publication permissions, the editor picker, draft isolation, anonymous public rendering and independent instances. Do not rely on prunable revisions for durable release identity. Seed the same unpublished example in Playground for a complete create/preview/publish/embed product demonstration.
+### P1 — General-purpose publication and embedding (M03b)
 
-This increment does **not** approve arbitrary source execution or satisfy the full M02 gate. A marker or block attribute must not be capable of supplying executable source.
+After M02 approval, extend the existing release and block infrastructure to independently authored artifacts. Explicit publication creates an approved current release snapshot containing the last saved source, separate from candidate revisions. The dynamic block resolves the release identity server-side and the approved runtime executes its actual source via safe serialization/delivery, not code taken from untrusted block attributes or a DOM marker. Reject missing, corrupt or unsupported releases; preserve prior release on failed publication and keep private candidate source inaccessible to readers. The renderer must not depend on the bundled example remaining byte-identical. Release history/pinning, schema and advanced restoration are deferred. No backwards compatibility or migrations required during early development.
 
-## M03b — General publication and embedding
+### Milestone exit criteria
 
-After the M02 security gate, extend the same release and block infrastructure to independently authored self-contained artifacts. Preserve publication permission, immutable snapshots and candidate isolation; validate runtime and compatibility before enabling them for public rendering.
+- [ ] Runtime trust boundary agreed by the owner; security tests support the approved guarantees across Chromium, Firefox and WebKit. Residual risks recorded; no misleading guarantees or weakened checks.
+- [ ] Independently authored test-only HTML, not included in production code, completes import/paste → unsaved interactive preview → edit and preview → save → reopen → download → explicit publication → select in Gutenberg → anonymous frontend interaction.
+- [ ] A second materially different artifact exercises the supported self-contained profile. Public behaviour is that of the actual approved release; two instances retain independent state. Editing the candidate does not change the published result; explicit republication does.
+- [ ] Unauthorized management/publication is rejected; private source is inaccessible to readers and arbitrary block attributes cannot supply executable content. Rejected or missing releases fail closed.
+- [ ] No calculator-specific execution path remains in production. Optional bundled examples are ordinary authoring starters.
+- [ ] Map tests to F01-B01–B04/B06/B09, relevant F02 contracts, F03-B01, F05-B01 and F06-B01. Use real WordPress integration/browser checks and existing reproducible CI; record partial coverage, unrun checks, browser limitations and actual merge/build evidence. Verify the current Playground bundle and document its limitations.
+- [ ] Update README, feature status and architecture with demonstrated behaviour only; avoid broad claims about arbitrary HTML compatibility or marking optional capabilities complete.
+
+## M03a — Curated demo (prior increment)
+
+Shipped explicit approval of the exact versioned repository-owned calculator, a separate current release snapshot, generic dynamic block selection and anonymous rendering using the packaged artifact. Candidate edits remain private. The Playground seeds an unpublished starter. This increment did not approve arbitrary source execution or satisfy the full M02 gate; it is a baseline, not the milestone exit criterion.
 
 ## M04 — Validate and refine
 
-Exercise independently authored licensed artifacts, measure compatibility, usability and performance. Prioritise configuration, theme integration, reuse and AI authoring based on observed friction.
+Exercise independently authored licensed artifacts, measure compatibility, usability and performance. Improve author/reader failure feedback within the approved boundary; preserve accessible fallback and avoid claiming universal error detection. Complete the source-agnostic editor usability work without tying controls to the example. Prioritise configuration, theme integration, reuse and AI authoring based on observed friction.
 
-Deferred: schema extraction, advanced restoration, usage indexing, ZIP/remote import adapters, multi-file execution, specialised Web Component tooling, external hosting, sharing and AI integration. HTML-first remains the baseline; Web Components optional. No new feature areas or build service.
+Deferred: schema extraction, promoted variations, advanced restoration, release history/pinning, usage indexing, ZIP/remote import adapters, multi-file execution, specialised Web Component tooling, external hosting, sharing and AI integration. HTML-first remains the baseline; Web Components optional. No new feature areas or build service.
 
-Follow AGENTS.md, engineering conventions and existing contracts. Use focused PRs and pinned status summaries; verify CI and actual merge status. No auto-merge without explicit policy.
+Follow AGENTS.md, engineering conventions and existing contracts. Use focused PRs and concise pinned status summaries; verify CI and actual merge status. No auto-merge without explicit policy.
