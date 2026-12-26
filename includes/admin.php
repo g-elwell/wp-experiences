@@ -128,9 +128,9 @@ function render_experience_editor(): void {
 				</div>
 			</div>
 			<div class="wpex-editor-panes">
-				<section class="wpex-source-pane" aria-labelledby="wpex-source-heading">
+				<section class="wpex-source-pane" aria-label="<?php esc_attr_e( 'Source editor', 'wp-experiences' ); ?>">
 					<div class="wpex-pane-header">
-						<h3 id="wpex-source-heading"><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></h3>
+						<h3><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></h3>
 					</div>
 					<textarea id="wpex-html" name="wpex_html" class="code" rows="20" required aria-describedby="wpex-source-description"><?php echo esc_textarea( "\n" . $html ); ?></textarea>
 				</section>
