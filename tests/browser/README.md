@@ -50,3 +50,27 @@ The WordPress suite includes publication and generic-block coverage: reject unau
 Initially supported profile: self-contained HTML/CSS/JS and inline or data-URL images only, subject to the existing sandbox and CSP. External scripts, styles, fonts, images, network calls, workers and nested remote frames are not supported. This fixture is a first compatibility sample, not evidence of compatibility with all arbitrary HTML or third-party artefacts.
 
 No runtime policy, authoring permission or publication gate changes accompany these tests. The remaining M02 gate above still applies; a passing compatibility corpus does not establish universal network or resource isolation. A host CSP that forbids the inline scripts required by this candidate can also prevent rendering; the plugin must not relax host policy.
+
+## Problematic-code regression suite
+
+PR #10 verified the initial HTML profile: all 19 runtime tests per engine passed in workflow 51756693491 (Chromium, Firefox and WebKit). The separate `problematic.spec.js` suite runs against the same shared runtime, with repository-authored synthetic fixtures only. Existing feasibility, isolation, compatibility and authenticated WordPress regression coverage is retained.
+
+| Classification | Contract | What is measured |
+| --- | --- | --- |
+| Required blocking | F02-B03/B07 | Wrapped fetch, XHR and image attempts report refusal and the localhost observer records no requests. A real request is observed as a positive control. |
+| Required blocking | F02-B03/B07 | A top-targeted link cannot navigate the host or contact the local observer. |
+| Required error detection | F02-B06/B07 | Syntax errors, missing DOM dependencies and an intentionally thrown `RangeError` produce a local preview notice; execution of a subsequent control and host responsiveness are verified. |
+| Required error detection | F02-B05/B06/B07 | An interaction failure is reported locally, an independent instance retains its state, and removing/replacing the failed preview works. |
+| Observational diagnostic — **NOT GUARANTEED BLOCKED** | F02-B06/B07 | One finite 8 MiB allocation, with allocated bytes, observed outcome, allocation elapsed time and host observation time recorded. Release the reference and remove the frame. Either allocation outcome is acceptable; the test verifies the observation and cleanup paths, not rejection. |
+
+Each CI browser job publishes a JSON report (`runtime-report-<browser>`) with test results, annotations and the memory observation attachment, including an explicit `guaranteedBlocked: false` flag. The diagnostic carries the `@diagnostic` tag and `not-guaranteed-blocked` annotation. To run only the problematic suite:
+
+```sh
+npx playwright test --config=tests/browser/playwright.config.js problematic.spec.js
+```
+
+Use `--grep @diagnostic` to select observational tests. The shared HTTP observer is an in-memory ledger; the runtime test configuration runs specs serially to avoid interference between tests.
+
+The simulated allocation failure is deliberately **not** an out-of-memory event. The memory diagnostic uses a modest fixed allocation and does not exhaust the machine, measure actual retained browser memory, prove a resource quota, or establish responsiveness under unbounded work. Host observation time is merely a bounded harness measurement, not a performance service-level objective. Actual browser memory/CPU exhaustion remains a documented residual risk. Never run unbounded stress code in normal CI or against an editor session. Any destructive resource lab would require disposable isolated runners, explicit limits and independent watchdogs.
+
+Error detection is limited to observed uncaught failures in a functioning child document. HTML parser recovery, logically incorrect results, caught exceptions, browser crashes and complete hangs cannot be assumed detectable; WebKit may redact details. No arbitrary source execution, policy relaxation or new host bridge is authorised by this suite.
