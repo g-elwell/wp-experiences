@@ -68,17 +68,13 @@ function render_experience_editor(): void {
 	$post_id = isset( $_GET['experience_id'] ) && is_string( $_GET['experience_id'] ) ? absint( $_GET['experience_id'] ) : 0;
 	$title   = '';
 	$html    = '';
-	$source  = array();
 	if ( $post_id ) {
 		if ( ! can_edit_experience_draft( $post_id ) ) {
 			wp_die( esc_html__( 'Cannot edit this experience.', 'wp-experiences' ), '', array( 'response' => 403 ) );
 		}
 		$source = get_post_meta( $post_id, '_wpex_source', true );
-		if ( is_array( $source ) && array_diff_key( $source, array( 'index.html' => '' ) ) ) {
-			wp_die( esc_html__( 'Multi-file experiences cannot be edited in this editor yet.', 'wp-experiences' ) );
-		}
-		$title = (string) get_post_field( 'post_title', $post_id, 'raw' );
-		$html  = is_array( $source ) && isset( $source['index.html'] ) && is_string( $source['index.html'] ) ? $source['index.html'] : '';
+		$title  = (string) get_post_field( 'post_title', $post_id, 'raw' );
+		$html   = is_string( $source ) ? $source : '';
 	}
 
 	$drafts = get_posts(
@@ -104,13 +100,24 @@ function render_experience_editor(): void {
 			<?php endforeach; ?>
 		</ul>
 		<h2><?php echo $post_id ? esc_html__( 'Edit draft', 'wp-experiences' ) : esc_html__( 'Create draft', 'wp-experiences' ); ?></h2>
-		<p><?php esc_html_e( 'Paste self-contained HTML with inline CSS and JavaScript, or insert the bundled calculator example. Saving a draft does not execute or publish its source.', 'wp-experiences' ); ?></p>
+		<p><?php esc_html_e( 'Import or paste one standalone HTML document with embedded CSS and JavaScript. Saving a draft does not execute or publish its source.', 'wp-experiences' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="wpex_save_draft">
 			<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 			<?php wp_nonce_field( 'wpex_save_draft_' . $post_id ); ?>
 			<p><label for="wpex-title"><?php esc_html_e( 'Title', 'wp-experiences' ); ?></label></p>
 			<input type="text" class="regular-text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
+			<div id="wpex-file-controls"
+				data-invalid="<?php esc_attr_e( 'Choose a non-empty UTF-8 HTML file up to 2 MiB.', 'wp-experiences' ); ?>"
+				data-not-empty="<?php esc_attr_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?>"
+				data-imported="<?php esc_attr_e( 'HTML imported into the editor. Save the draft to keep it.', 'wp-experiences' ); ?>">
+				<p>
+					<label for="wpex-import-html"><?php esc_html_e( 'Import HTML file', 'wp-experiences' ); ?></label>
+					<input id="wpex-import-html" type="file" accept=".html,.htm,text/html" disabled>
+					<button type="button" class="button" id="wpex-export-html" disabled><?php esc_html_e( 'Download HTML', 'wp-experiences' ); ?></button>
+				</p>
+				<p id="wpex-file-status" role="status"></p>
+			</div>
 			<p><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></p>
 			<textarea id="wpex-html" name="wpex_html" class="large-text code" rows="20" required><?php echo esc_textarea( "\n" . $html ); ?></textarea>
 			<div id="wpex-preview-controls"
@@ -155,7 +162,7 @@ function render_experience_editor(): void {
 				<input type="hidden" name="action" value="wpex_publish_release">
 				<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 				<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
-				<button type="submit" class="button button-primary" <?php disabled( ! is_bundled_calculator( $source ) ); ?>><?php esc_html_e( 'Publish saved example', 'wp-experiences' ); ?></button>
+				<button type="submit" class="button button-primary" <?php disabled( ! is_bundled_calculator( $html ) ); ?>><?php esc_html_e( 'Publish saved example', 'wp-experiences' ); ?></button>
 			</form>
 		<?php endif; ?>
 	</div>

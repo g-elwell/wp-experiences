@@ -29,17 +29,14 @@ function bundled_calculator_source(): string {
  * HTML textareas normalise line endings on read and submit. No other
  * differences from the bundled artifact are permitted.
  *
- * @param mixed $source Saved source map.
+ * @param mixed $source Saved HTML document.
  * @return bool
  */
 function is_bundled_calculator( mixed $source ): bool {
 	$bundled = bundled_calculator_source();
 	return '' !== $bundled
-		&& is_array( $source )
-		&& 1 === count( $source )
-		&& isset( $source['index.html'] )
-		&& is_string( $source['index.html'] )
-		&& str_replace( array( "\r\n", "\r" ), "\n", $source['index.html'] ) === $bundled;
+		&& is_string( $source )
+		&& str_replace( array( "\r\n", "\r" ), "\n", $source ) === $bundled;
 }
 
 /**
@@ -49,7 +46,7 @@ function is_bundled_calculator( mixed $source ): bool {
  * snapshot fails closed; only the versioned bundled artifact may render.
  *
  * @param int $post_id Experience ID.
- * @return array{id:string,example:string,title:string,source:array{'index.html':string}}|null
+ * @return array{id:string,example:string,title:string,source:string}|null
  */
 function get_experience_release( int $post_id ): ?array {
 	if ( 'wpex_experience' !== get_post_type( $post_id ) || 'draft' !== get_post_status( $post_id ) ) {
@@ -63,7 +60,7 @@ function get_experience_release( int $post_id ): ?array {
 		|| ! is_string( $release['id'] ) || '' === $release['id']
 		|| ! is_string( $release['title'] ) || '' === $release['title']
 		|| BUNDLED_CALCULATOR_ID !== $release['example']
-		|| array( 'index.html' => $source ) !== $release['source'] ) {
+		|| $source !== $release['source'] ) {
 		return null;
 	}
 
@@ -71,7 +68,7 @@ function get_experience_release( int $post_id ): ?array {
 		'id'      => $release['id'],
 		'example' => BUNDLED_CALCULATOR_ID,
 		'title'   => $release['title'],
-		'source'  => array( 'index.html' => $source ),
+		'source'  => $source,
 	);
 }
 
@@ -94,7 +91,7 @@ function publish_experience_release( int $post_id ): string|\WP_Error {
 	}
 
 	$previous = get_experience_release( $post_id );
-	if ( null !== $previous && $previous['title'] === $title && $previous['source']['index.html'] === $source ) {
+	if ( null !== $previous && $previous['title'] === $title && $previous['source'] === $source ) {
 		return $previous['id'];
 	}
 
@@ -102,7 +99,7 @@ function publish_experience_release( int $post_id ): string|\WP_Error {
 		'id'      => wp_generate_uuid4(),
 		'example' => BUNDLED_CALCULATOR_ID,
 		'title'   => $title,
-		'source'  => array( 'index.html' => $source ),
+		'source'  => $source,
 	);
 	if ( false === update_post_meta( $post_id, '_wpex_release', wp_slash( $release ) ) ) {
 		return new \WP_Error( 'wpex_publish_failed', __( 'Could not publish the experience.', 'wp-experiences' ) );

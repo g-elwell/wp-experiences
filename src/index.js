@@ -3,3 +3,4 @@
  */
 import './runtime';
 import './admin-preview';
+import './admin-files';

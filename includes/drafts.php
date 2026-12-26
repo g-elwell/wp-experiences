@@ -32,18 +32,9 @@ function save_experience_draft( int $post_id, string $title, string $html ): int
 		return new \WP_Error( 'wpex_forbidden', __( 'Cannot edit this experience.', 'wp-experiences' ) );
 	}
 
-	$title  = sanitize_text_field( $title );
-	$source = array( 'index.html' => $html );
+	$title = sanitize_text_field( $title );
 
-	// Do not discard files from an existing multi-file experience.
-	if ( 0 !== $post_id ) {
-		$existing = get_post_meta( $post_id, '_wpex_source', true );
-		if ( is_array( $existing ) && array_diff_key( $existing, $source ) ) {
-			return new \WP_Error( 'wpex_multi_file', __( 'Multi-file experiences cannot be edited in this editor yet.', 'wp-experiences' ) );
-		}
-	}
-
-	if ( '' === $title || ! validate_experience_source( $source ) ) {
+	if ( '' === $title || ! validate_experience_source( $html ) ) {
 		return new \WP_Error( 'wpex_invalid_draft', __( 'A title and valid HTML source are required.', 'wp-experiences' ) );
 	}
 
@@ -63,7 +54,7 @@ function save_experience_draft( int $post_id, string $title, string $html ): int
 		$post_id = $created;
 	}
 
-	$saved = save_experience_source( $post_id, $source );
+	$saved = save_experience_source( $post_id, $html );
 	if ( is_wp_error( $saved ) ) {
 		if ( $creating ) {
 			wp_delete_post( $post_id, true );
