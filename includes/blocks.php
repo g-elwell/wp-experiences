@@ -83,8 +83,9 @@ function render_experience_block( array $attributes ): string {
 	);
 
 	return sprintf(
-		'<div %1$s><p class="wpex-runtime-fallback">%2$s</p></div>',
+		'<div %1$s><details class="wpex-runtime-fallback" open><summary>%2$s</summary><p>%3$s</p></details></div>',
 		$wrapper,
-		esc_html__( 'JavaScript is required to view this interactive experience.', 'wp-experiences' )
+		esc_html__( 'Experience not working?', 'wp-experiences' ),
+		esc_html__( 'This interactive experience requires JavaScript. If it does not load, your browser or the site may be blocking it.', 'wp-experiences' )
 	);
 }

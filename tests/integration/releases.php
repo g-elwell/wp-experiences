@@ -67,6 +67,7 @@ try {
 	wp_set_current_user( 0 );
 	$html = $render( $draft_id );
 	check( str_contains( $html, 'data-wpex-example="discount-calculator-v1"' ), 'F03-B01: anonymous render mounts approved example' );
+	check( str_contains( $html, '<details class="wpex-runtime-fallback" open>' ), 'F02-B06/F03-B01: reader fallback remains available without JavaScript' );
 	check( str_contains( $html, 'Release fixture' ) && ! str_contains( $html, 'Unpublished candidate' ), 'F01-B06: public output is independent of candidate' );
 	check( '' === $render( $other_id ), 'F03-B01: no fallback to arbitrary candidate' );
 	wp_set_current_user( $admins[0]->ID );

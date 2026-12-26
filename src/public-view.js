@@ -17,7 +17,15 @@ document
 				calculator.source,
 				container.dataset.wpexTitle || 'Experience'
 			);
-			container.querySelector( '.wpex-runtime-fallback' )?.remove();
+			// Mounting only creates the outer viewport. It cannot prove that
+			// the opaque child started or that its code is working.
+			const fallback = container.querySelector(
+				'details.wpex-runtime-fallback'
+			);
+			if ( fallback ) {
+				container.append( fallback );
+				fallback.open = false;
+			}
 		} catch {
 			// The native fallback remains when the runtime cannot mount.
 		}
