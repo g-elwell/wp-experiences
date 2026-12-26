@@ -57,7 +57,8 @@ test( 'F01-B04/B06/B09 and F03-B01: publish, select and render two independent i
 	await page.waitForFunction(
 		() =>
 			window.wp?.blocks?.getBlockType( 'wpex/experience' ) &&
-			window.wp.data.select( 'core/block-editor' )
+			window.wp.data.select( 'core/block-editor' ) &&
+			window.wp.data.select( 'core/editor' )?.getCurrentPost()?.id
 	);
 	const closeGuide = page.getByRole( 'button', {
 		name: 'Close',
@@ -67,21 +68,52 @@ test( 'F01-B04/B06/B09 and F03-B01: publish, select and render two independent i
 		await closeGuide.first().click();
 	}
 	// Use Gutenberg's native insertion API, then exercise the visible pickers.
-	await page.evaluate( () => {
+	await page.evaluate( async () => {
 		const block = () => window.wp.blocks.createBlock( 'wpex/experience' );
-		window.wp.data
+		await window.wp.data
 			.dispatch( 'core/block-editor' )
 			.insertBlocks( [ block(), block() ] );
 	} );
-	const canvas = ( await page
-		.locator( 'iframe[name="editor-canvas"]' )
-		.count() )
-		? page.frameLocator( 'iframe[name="editor-canvas"]' )
-		: page;
+	// Confirm the store accepted both insertions before waiting for the UI.
+	await expect
+		.poll( () =>
+			page.evaluate(
+				() =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlocks()
+						.filter( ( block ) => block.name === 'wpex/experience' )
+						.length
+			)
+		)
+		.toBe( 2 );
+
+	// The canvas can be mounted or replaced while Gutenberg initialises.
+	// Resolve the actual rendered controls rather than sampling iframe
+	// existence once and waiting on a stale choice of document.
+	let canvas = page;
+	await expect
+		.poll( async () => {
+			const count = await page
+				.getByLabel( 'Published Experience', { exact: true } )
+				.count();
+			canvas = page;
+			if ( count === 2 ) {
+				return count;
+			}
+			const frame = page.locator( 'iframe[name="editor-canvas"]' );
+			if ( await frame.count() ) {
+				canvas = frame.contentFrame();
+				return canvas
+					.getByLabel( 'Published Experience', { exact: true } )
+					.count();
+			}
+			return count;
+		} )
+		.toBe( 2 );
 	const pickers = canvas.getByLabel( 'Published Experience', {
 		exact: true,
 	} );
-	await expect( pickers ).toHaveCount( 2 );
 	await expect(
 		pickers.nth( 0 ).locator( 'option', { hasText: title } )
 	).toHaveCount( 1 );
