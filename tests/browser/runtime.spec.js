@@ -479,3 +479,107 @@ test( 'F02-B06: invalid or oversized UTF-8 source creates no viewport', async ( 
 	expect( errors ).toEqual( [ 'TypeError', 'TypeError', 'RangeError' ] );
 	await expect( page.locator( '#frames > iframe' ) ).toHaveCount( 0 );
 } );
+
+test( 'F02-B03/B07: cross-origin fetch and navigation denied', async ( {
+	page,
+	request,
+} ) => {
+	// A different hostname gives a distinct origin while both destinations
+	// remain on the same test-only loopback HTTP observer.
+	const target = 'http://localhost:8765/probe-network';
+	const before = await ( await request.get( '/probe-results' ) ).json();
+	const responseType = await page.evaluate(
+		async ( url ) => ( await window.fetch( url, { mode: 'no-cors' } ) ).type,
+		target + '?cross-origin-control-fetch'
+	);
+	expect( responseType ).toBe( 'opaque' );
+
+	await page.evaluate( ( url ) => {
+		const link = document.createElement( 'a' );
+		link.href = url;
+		link.textContent = 'Cross-origin control';
+		document.body.append( link );
+	}, target + '?cross-origin-control-link' );
+	await page.getByRole( 'link', { name: 'Cross-origin control' } ).click();
+	await expect( page ).toHaveURL( target + '?cross-origin-control-link' );
+	const observed = await ( await request.get( '/probe-results' ) ).json();
+	expect( observed ).toEqual( [
+		...before,
+		'/probe-network?cross-origin-control-fetch',
+		'/probe-network?cross-origin-control-link',
+	] );
+
+	await page.goto( '/fixtures/runtime.html' );
+	const hostUrl = page.url();
+	await page.evaluate( ( url ) => {
+		window.mountWrappedFixture(
+			'<p id="result">pending</p><a href="' +
+				url +
+				'?cross-origin-sandbox-link">Navigate</a><script>fetch(' +
+				JSON.stringify( url + '?cross-origin-sandbox-fetch' ) +
+				',{mode:"no-cors"}).then(()=>document.querySelector("#result").textContent="allowed",()=>document.querySelector("#result").textContent="blocked");</script>'
+		);
+	}, target );
+	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	await expect( inner.locator( '#result' ) ).toHaveText( 'blocked' );
+	await inner.getByRole( 'link', { name: 'Navigate' } ).click();
+	await page.waitForTimeout( 1000 );
+	await expect( page ).toHaveURL( hostUrl );
+	await expect( page.locator( '#host-secret' ) ).toHaveText(
+		'Host sentinel'
+	);
+	expect(
+		await ( await request.get( '/probe-results' ) ).json()
+	).toEqual( observed );
+} );
+
+test( 'F02-B03/B07: hyperlink auditing cannot reach observer', async ( {
+	page,
+	request,
+}, testInfo ) => {
+	const before = await ( await request.get( '/probe-results' ) ).json();
+	const target = new URL( '/probe-network', page.url() ).href;
+	// A real click on an unsandboxed hyperlink is the control; browser
+	// settings may disable hyperlink auditing independently of our CSP.
+	await page.evaluate( ( url ) => {
+		const link = document.createElement( 'a' );
+		link.href = '#ping-destination';
+		link.ping = url;
+		link.textContent = 'Ping control';
+		document.body.append( link );
+	}, target + '?ping-control' );
+	await page.getByRole( 'link', { name: 'Ping control' } ).click();
+	await page.waitForTimeout( 1000 );
+	const observed = await ( await request.get( '/probe-results' ) ).json();
+	const controlSeen = observed.includes( '/probe-network?ping-control' );
+	expect( observed ).toEqual(
+		controlSeen ? [ ...before, '/probe-network?ping-control' ] : before
+	);
+
+	await page.evaluate( ( url ) => {
+		window.mountWrappedFixture(
+			'<a href="#ping-destination" ping="' +
+				url +
+				'" onclick="this.textContent=\'Clicked\'">Ping</a>'
+		);
+	}, target + '?ping-sandbox' );
+	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
+	await inner.getByRole( 'link', { name: 'Ping' } ).click();
+	await expect(
+		inner.getByRole( 'link', { name: 'Clicked' } )
+	).toBeVisible();
+	await page.waitForTimeout( 1000 );
+	expect(
+		await ( await request.get( '/probe-results' ) ).json()
+	).toEqual( observed );
+
+	// Never count absent control traffic as a verified blocker, even if
+	// the sandbox also produced none.
+	if ( ! controlSeen ) {
+		testInfo.annotations.push( {
+			type: 'coverage-gap',
+			description: 'Host hyperlink auditing control emitted no request.',
+		} );
+		test.skip( true, 'Host hyperlink auditing control unavailable' );
+	}
+} );
