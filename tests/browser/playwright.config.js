@@ -2,7 +2,11 @@ const { defineConfig } = require( '@playwright/test' );
 
 module.exports = defineConfig( {
 	testDir: '.',
-	testMatch: [ 'runtime.spec.js', 'problematic.spec.js' ],
+	testMatch: [
+		'runtime.spec.js',
+		'problematic.spec.js',
+		'transports.spec.js',
+	],
 	// The local HTTP observer uses a shared ledger. Run specs serially.
 	workers: 1,
 	reporter: [
