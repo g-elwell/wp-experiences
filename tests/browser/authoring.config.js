@@ -2,7 +2,11 @@ const { defineConfig } = require( '@playwright/test' );
 
 module.exports = defineConfig( {
 	testDir: '.',
-	testMatch: [ 'authoring.spec.js', 'publication.spec.js' ],
+	testMatch: [
+		'authoring.spec.js',
+		'publication.spec.js',
+		'security.spec.js',
+	],
 	use: { baseURL: 'http://localhost:8889' },
 	workers: 1,
 	projects: [
