@@ -170,7 +170,7 @@ function render_experience_editor(): void {
 					<?php foreach ( $drafts as $draft_id ) : ?>
 						<?php if ( can_edit_experience_draft( $draft_id ) ) : ?>
 							<?php $has_drafts = true; ?>
-							<li><a href="<?php echo esc_url( experience_editor_url( $draft_id ) ); ?>" <?php if ( $draft_id === $post_id ) : ?>aria-current="page"<?php endif; ?>><?php echo esc_html( get_the_title( $draft_id ) ); ?></a></li>
+							<li><a href="<?php echo esc_url( experience_editor_url( $draft_id ) ); ?>" aria-current="<?php echo esc_attr( $draft_id === $post_id ? 'page' : 'false' ); ?>"><?php echo esc_html( get_the_title( $draft_id ) ); ?></a></li>
 						<?php endif; ?>
 					<?php endforeach; ?>
 				</ul>

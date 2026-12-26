@@ -316,9 +316,7 @@ test( 'F06-B01: source and preview share a responsive workspace', async ( {
 	expect( narrowPreview.y ).toBeGreaterThanOrEqual(
 		narrowSource.y + narrowSource.height
 	);
-	expect( narrowPreview.x + narrowPreview.width ).toBeLessThanOrEqual(
-		390
-	);
+	expect( narrowPreview.x + narrowPreview.width ).toBeLessThanOrEqual( 390 );
 	await expect(
 		preview.getByRole( 'button', { name: 'Close preview' } )
 	).toBeEnabled();
