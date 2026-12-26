@@ -489,7 +489,8 @@ test( 'F02-B03/B07: cross-origin fetch and navigation denied', async ( {
 	const target = 'http://localhost:8765/probe-network';
 	const before = await ( await request.get( '/probe-results' ) ).json();
 	const responseType = await page.evaluate(
-		async ( url ) => ( await window.fetch( url, { mode: 'no-cors' } ) ).type,
+		async ( url ) =>
+			( await window.fetch( url, { mode: 'no-cors' } ) ).type,
 		target + '?cross-origin-control-fetch'
 	);
 	expect( responseType ).toBe( 'opaque' );
@@ -528,9 +529,9 @@ test( 'F02-B03/B07: cross-origin fetch and navigation denied', async ( {
 	await expect( page.locator( '#host-secret' ) ).toHaveText(
 		'Host sentinel'
 	);
-	expect(
-		await ( await request.get( '/probe-results' ) ).json()
-	).toEqual( observed );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		observed
+	);
 } );
 
 test( 'F02-B03/B07: hyperlink auditing cannot reach observer', async ( {
@@ -576,7 +577,7 @@ test( 'F02-B03/B07: hyperlink auditing cannot reach observer', async ( {
 					href +
 					'" ping="' +
 					ping +
-					'" onclick="this.textContent=\'Clicked\'">Ping</a>'
+					'" onclick="console.info(\'Sandbox ping link activated\')">Ping</a>'
 			);
 		},
 		{
@@ -585,14 +586,20 @@ test( 'F02-B03/B07: hyperlink auditing cannot reach observer', async ( {
 		}
 	);
 	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
-	await inner.getByRole( 'link', { name: 'Ping' } ).click();
+	// Observe activation before the browser may replace the child document.
+	await Promise.all( [
+		page.waitForEvent(
+			'console',
+			( message ) => message.text() === 'Sandbox ping link activated'
+		),
+		inner.getByRole( 'link', { name: 'Ping' } ).click(),
+	] );
 	await page.waitForTimeout( 1000 );
 	// Check the ledger even if the link's navigation removed the fixture.
-	expect(
-		await ( await request.get( '/probe-results' ) ).json()
-	).toEqual( observed );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		observed
+	);
 	await expect( page ).toHaveURL( hostUrl );
-	await expect( inner.getByRole( 'link', { name: 'Clicked' } ) ).toBeVisible();
 
 	// Never count absent control traffic as a verified blocker, even if
 	// the sandbox also produced none.
