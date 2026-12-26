@@ -55,9 +55,7 @@ for ( const [ transport, endpoint ] of [
 			url: base + endpoint + '?control',
 		} );
 		expect( control ).toBe( 'ready' );
-		const observed = await (
-			await request.get( '/probe-results' )
-		).json();
+		const observed = await ( await request.get( '/probe-results' ) ).json();
 		expect( observed ).toEqual( [ ...before, endpoint + '?control' ] );
 
 		await page.evaluate(
@@ -84,8 +82,8 @@ for ( const [ transport, endpoint ] of [
 		);
 		// The observer is authoritative even if the browser reports an error.
 		await page.waitForTimeout( 1000 );
-		expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
-			observed
-		);
+		expect(
+			await ( await request.get( '/probe-results' ) ).json()
+		).toEqual( observed );
 	} );
 }
