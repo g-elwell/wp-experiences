@@ -281,3 +281,43 @@ test( 'F05-B01: import and download a standalone HTML document without execution
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
 } );
+
+test( 'F06-B01: source and preview share a responsive workspace', async ( {
+	page,
+} ) => {
+	await logIn( page, 'admin', 'password' );
+	await page.setViewportSize( { width: 1440, height: 1000 } );
+	await page.goto( editorUrl );
+
+	const source = page.getByLabel( 'HTML source' );
+	const preview = page.getByRole( 'region', { name: 'Preview' } );
+	await expect( source ).toBeVisible();
+	await expect( preview.getByRole( 'status' ) ).toBeVisible();
+
+	const sourceBounds = await source.boundingBox();
+	const previewBounds = await preview.boundingBox();
+	expect( sourceBounds.x + sourceBounds.width ).toBeLessThanOrEqual(
+		previewBounds.x
+	);
+	await page
+		.getByRole( 'button', { name: 'Insert calculator example' } )
+		.click();
+	await preview.getByRole( 'button', { name: 'Preview example' } ).click();
+	await expect(
+		preview
+			.frameLocator( 'iframe' )
+			.frameLocator( 'iframe' )
+			.getByRole( 'heading', { name: 'Discount calculator' } )
+	).toBeVisible();
+
+	await page.setViewportSize( { width: 390, height: 844 } );
+	const narrowSource = await source.boundingBox();
+	const narrowPreview = await preview.boundingBox();
+	expect( narrowPreview.y ).toBeGreaterThanOrEqual(
+		narrowSource.y + narrowSource.height
+	);
+	expect( narrowPreview.x + narrowPreview.width ).toBeLessThanOrEqual( 390 );
+	await expect(
+		preview.getByRole( 'button', { name: 'Close preview' } )
+	).toBeEnabled();
+} );
