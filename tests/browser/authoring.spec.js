@@ -223,7 +223,7 @@ test( 'F02-B02/B03: local WordPress observer sees no requests from the wrapped f
 	await expect( page ).toHaveURL( /page=wpex-experiences/ );
 } );
 
-test( 'F05-B01: import and download a standalone HTML document without execution', async ( {
+test( 'F05-B01/F06-B01: round-trip standalone HTML while execution is gated', async ( {
 	page,
 } ) => {
 	await logIn( page, 'admin', 'password' );
@@ -232,7 +232,7 @@ test( 'F05-B01: import and download a standalone HTML document without execution
 	const input = page.getByLabel( 'Import HTML file' );
 	const download = page.getByRole( 'button', { name: 'Download HTML' } );
 	const html =
-		'<!doctype html><html lang="en"><head><style>p{color:red}</style></head><body><p>£</p><script>window.__wpexExecuted = true;</script></body></html>';
+		'<!doctype html><html lang="en"><head><style>p{color:red}</style></head><body><button type="button">Count £</button><output>0</output><script>window.__wpexExecuted = true;document.querySelector("button").addEventListener("click",()=>document.querySelector("output").textContent="1");</script></body></html>';
 
 	await expect( download ).toBeDisabled();
 	await input.setInputFiles( {
@@ -277,6 +277,23 @@ test( 'F05-B01: import and download a standalone HTML document without execution
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 	await expect( source ).toHaveValue( html );
+	await page.reload();
+	await expect( source ).toHaveValue( html );
+	await expect(
+		page.getByRole( 'button', { name: 'Preview example' } )
+	).toBeDisabled();
+	await expect(
+		page.getByRole( 'button', { name: 'Publish saved example' } )
+	).toBeDisabled();
+	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
+		'Not published.'
+	);
+	await expect( page.locator( '#wpex-preview-viewport iframe' ) ).toHaveCount(
+		0
+	);
+	await expect( page.getByRole( 'button', { name: 'Count £' } ) ).toHaveCount(
+		0
+	);
 	expect(
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
