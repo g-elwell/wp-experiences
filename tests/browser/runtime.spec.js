@@ -489,7 +489,8 @@ test( 'F02-B03/B07: cross-origin fetch and navigation denied', async ( {
 	const target = 'http://localhost:8765/probe-network';
 	const before = await ( await request.get( '/probe-results' ) ).json();
 	const responseType = await page.evaluate(
-		async ( url ) => ( await window.fetch( url, { mode: 'no-cors' } ) ).type,
+		async ( url ) =>
+			( await window.fetch( url, { mode: 'no-cors' } ) ).type,
 		target + '?cross-origin-control-fetch'
 	);
 	expect( responseType ).toBe( 'opaque' );
@@ -528,9 +529,9 @@ test( 'F02-B03/B07: cross-origin fetch and navigation denied', async ( {
 	await expect( page.locator( '#host-secret' ) ).toHaveText(
 		'Host sentinel'
 	);
-	expect(
-		await ( await request.get( '/probe-results' ) ).json()
-	).toEqual( observed );
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		observed
+	);
 } );
 
 test( 'F02-B03/B07: hyperlink auditing cannot reach observer', async ( {
@@ -539,39 +540,66 @@ test( 'F02-B03/B07: hyperlink auditing cannot reach observer', async ( {
 }, testInfo ) => {
 	const before = await ( await request.get( '/probe-results' ) ).json();
 	const target = new URL( '/probe-network', page.url() ).href;
-	// A real click on an unsandboxed hyperlink is the control; browser
-	// settings may disable hyperlink auditing independently of our CSP.
-	await page.evaluate( ( url ) => {
-		const link = document.createElement( 'a' );
-		link.href = '#ping-destination';
-		link.ping = url;
-		link.textContent = 'Ping control';
-		document.body.append( link );
-	}, target + '?ping-control' );
+	// Use an absolute, observed navigation destination in both documents.
+	// A relative fragment in srcdoc can resolve against the host base URL.
+	await page.evaluate(
+		( { href, ping } ) => {
+			const link = document.createElement( 'a' );
+			link.href = href;
+			link.setAttribute( 'ping', ping );
+			link.textContent = 'Ping control';
+			document.body.append( link );
+		},
+		{
+			href: target + '?ping-control-navigation',
+			ping: target + '?ping-control',
+		}
+	);
 	await page.getByRole( 'link', { name: 'Ping control' } ).click();
+	await expect( page ).toHaveURL( target + '?ping-control-navigation' );
 	await page.waitForTimeout( 1000 );
 	const observed = await ( await request.get( '/probe-results' ) ).json();
-	const controlSeen = observed.includes( '/probe-network?ping-control' );
-	expect( observed ).toEqual(
-		controlSeen ? [ ...before, '/probe-network?ping-control' ] : before
-	);
+	const controlHits = observed.slice( before.length );
+	const controlSeen = controlHits.includes( '/probe-network?ping-control' );
+	expect( observed.slice( 0, before.length ) ).toEqual( before );
+	const expectedHits = [ '/probe-network?ping-control-navigation' ];
+	if ( controlSeen ) {
+		expectedHits.push( '/probe-network?ping-control' );
+	}
+	expect( controlHits.sort() ).toEqual( expectedHits.sort() );
 
-	await page.evaluate( ( url ) => {
-		window.mountWrappedFixture(
-			'<a href="#ping-destination" ping="' +
-				url +
-				'" onclick="this.textContent=\'Clicked\'">Ping</a>'
-		);
-	}, target + '?ping-sandbox' );
+	await page.goto( '/fixtures/runtime.html' );
+	const hostUrl = page.url();
+	await page.evaluate(
+		( { href, ping } ) => {
+			window.mountWrappedFixture(
+				'<a href="' +
+					href +
+					'" ping="' +
+					ping +
+					'" onclick="console.info(\'Sandbox ping link activated\')">Ping</a>'
+			);
+		},
+		{
+			href: target + '?ping-sandbox-navigation',
+			ping: target + '?ping-sandbox',
+		}
+	);
 	const inner = page.frameLocator( 'iframe' ).frameLocator( 'iframe' );
-	await inner.getByRole( 'link', { name: 'Ping' } ).click();
-	await expect(
-		inner.getByRole( 'link', { name: 'Clicked' } )
-	).toBeVisible();
+	// Observe activation before the browser may replace the child document.
+	await Promise.all( [
+		page.waitForEvent(
+			'console',
+			( message ) => message.text() === 'Sandbox ping link activated'
+		),
+		inner.getByRole( 'link', { name: 'Ping' } ).click(),
+	] );
 	await page.waitForTimeout( 1000 );
-	expect(
-		await ( await request.get( '/probe-results' ) ).json()
-	).toEqual( observed );
+	// Check the ledger even if the link's navigation removed the fixture.
+	expect( await ( await request.get( '/probe-results' ) ).json() ).toEqual(
+		observed
+	);
+	await expect( page ).toHaveURL( hostUrl );
 
 	// Never count absent control traffic as a verified blocker, even if
 	// the sandbox also produced none.
