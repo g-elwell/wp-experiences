@@ -369,6 +369,7 @@ test( 'F06-B01/F02-B01: the admin runtime previews unsaved HTML in the test brow
 		await source.fill(
 			html.replace( 'points += 2', 'points += ' + points )
 		);
+		await source.dispatchEvent( 'input' );
 		await expect( previewButton ).toBeDisabled();
 		await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
 
