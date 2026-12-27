@@ -355,6 +355,9 @@ test( 'F06-B01/F02-B01: the admin runtime previews unsaved HTML in the test brow
 	await source.fill( html );
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
+	await page.waitForFunction(
+		() => typeof window.wpExperiencesRuntime?.mount === 'function'
+	);
 	const previewButton = page.getByRole( 'button', {
 		name: 'Preview example',
 	} );
