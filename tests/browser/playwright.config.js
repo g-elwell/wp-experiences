@@ -22,7 +22,16 @@ module.exports = defineConfig( {
 	use: { baseURL: 'http://127.0.0.1:8765' },
 	projects: [
 		{ name: 'chromium', use: { browserName: 'chromium' } },
-		{ name: 'firefox', use: { browserName: 'firefox' } },
+		{
+			name: 'firefox',
+			use: {
+				browserName: 'firefox',
+				// Exercise the positive control with hyperlink auditing enabled.
+				launchOptions: {
+					firefoxUserPrefs: { 'browser.send_pings': true },
+				},
+			},
+		},
 		{ name: 'webkit', use: { browserName: 'webkit' } },
 	],
 } );
