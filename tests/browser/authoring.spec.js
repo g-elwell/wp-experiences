@@ -366,10 +366,14 @@ test( 'F06-B01/F02-B01: the admin runtime previews unsaved HTML in the test brow
 	const preview = outer.frameLocator( 'iframe' );
 
 	for ( const points of [ 3, 5 ] ) {
-		await source.fill(
-			html.replace( 'points += 2', 'points += ' + points )
-		);
-		await source.dispatchEvent( 'input' );
+		const editedHtml = html.replace( 'points += 2', 'points += ' + points );
+		await source.evaluate( ( editor, value ) => {
+			editor.value = value;
+			editor.dispatchEvent(
+				new window.Event( 'input', { bubbles: true } )
+			);
+		}, editedHtml );
+		await expect( source ).toHaveValue( editedHtml );
 		await expect( previewButton ).toBeDisabled();
 		await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
 
