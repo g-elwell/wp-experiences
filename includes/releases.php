@@ -1,6 +1,6 @@
 <?php
 /**
- * Explicit release snapshots for the curated demo.
+ * Explicit release snapshots for published Experiences.
  *
  * @package WPExperiences
  */
@@ -24,29 +24,13 @@ function bundled_calculator_source(): string {
 }
 
 /**
- * Check the temporary curated-source gate, not a general source validator.
- *
- * HTML textareas normalise line endings on read and submit. No other
- * differences from the bundled artifact are permitted.
- *
- * @param mixed $source Saved HTML document.
- * @return bool
- */
-function is_bundled_calculator( mixed $source ): bool {
-	$bundled = bundled_calculator_source();
-	return '' !== $bundled
-		&& is_string( $source )
-		&& str_replace( array( "\r\n", "\r" ), "\n", $source ) === $bundled;
-}
-
-/**
  * Read the current explicit release without exposing the candidate.
  *
  * Release metadata is not revision-enabled. A corrupt or unsupported
- * snapshot fails closed; only the versioned bundled artifact may render.
+ * snapshot fails closed.
  *
  * @param int $post_id Experience ID.
- * @return array{id:string,example:string,title:string,source:string}|null
+ * @return array{id:string,title:string,source:string}|null
  */
 function get_experience_release( int $post_id ): ?array {
 	if ( 'wpex_experience' !== get_post_type( $post_id ) || 'draft' !== get_post_status( $post_id ) ) {
@@ -54,21 +38,18 @@ function get_experience_release( int $post_id ): ?array {
 	}
 
 	$release = get_post_meta( $post_id, '_wpex_release', true );
-	$source  = bundled_calculator_source();
-	if ( ! is_array( $release ) || '' === $source
-		|| ! isset( $release['id'], $release['title'], $release['example'], $release['source'] )
+	if ( ! is_array( $release )
+		|| ! isset( $release['id'], $release['title'], $release['source'] )
 		|| ! is_string( $release['id'] ) || '' === $release['id']
 		|| ! is_string( $release['title'] ) || '' === $release['title']
-		|| BUNDLED_CALCULATOR_ID !== $release['example']
-		|| $source !== $release['source'] ) {
+		|| ! is_string( $release['source'] ) || ! validate_experience_source( $release['source'] ) ) {
 		return null;
 	}
 
 	return array(
-		'id'      => $release['id'],
-		'example' => BUNDLED_CALCULATOR_ID,
-		'title'   => $release['title'],
-		'source'  => $source,
+		'id'     => $release['id'],
+		'title'  => $release['title'],
+		'source' => $release['source'],
 	);
 }
 
@@ -83,11 +64,10 @@ function publish_experience_release( int $post_id ): string|\WP_Error {
 		return new \WP_Error( 'wpex_forbidden', __( 'Cannot publish this experience.', 'wp-experiences' ) );
 	}
 
-	$candidate = get_post_meta( $post_id, '_wpex_source', true );
-	$source    = bundled_calculator_source();
-	$title     = (string) get_post_field( 'post_title', $post_id, 'raw' );
-	if ( ! is_bundled_calculator( $candidate ) || '' === $source || '' === $title ) {
-		return new \WP_Error( 'wpex_not_publishable', __( 'Only the unmodified bundled example can be published in this preview.', 'wp-experiences' ) );
+	$source = get_post_meta( $post_id, '_wpex_source', true );
+	$title  = (string) get_post_field( 'post_title', $post_id, 'raw' );
+	if ( ! is_string( $source ) || ! validate_experience_source( $source ) || '' === $title ) {
+		return new \WP_Error( 'wpex_not_publishable', __( 'Save valid HTML and a title before publishing.', 'wp-experiences' ) );
 	}
 
 	$previous = get_experience_release( $post_id );
@@ -96,10 +76,9 @@ function publish_experience_release( int $post_id ): string|\WP_Error {
 	}
 
 	$release = array(
-		'id'      => wp_generate_uuid4(),
-		'example' => BUNDLED_CALCULATOR_ID,
-		'title'   => $title,
-		'source'  => $source,
+		'id'     => wp_generate_uuid4(),
+		'title'  => $title,
+		'source' => $source,
 	);
 	if ( false === update_post_meta( $post_id, '_wpex_release', wp_slash( $release ) ) ) {
 		return new \WP_Error( 'wpex_publish_failed', __( 'Could not publish the experience.', 'wp-experiences' ) );

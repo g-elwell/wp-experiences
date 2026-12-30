@@ -23,10 +23,7 @@ test( 'F06-B01/F05-B01: create, reopen and edit HTML without executing it', asyn
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
 	await expect(
-		page.getByText(
-			'Interactive preview is available only for the unmodified bundled example.',
-			{ exact: true }
-		)
+		page.getByText( 'The HTML is ready to preview.', { exact: true } )
 	).toBeVisible();
 
 	await page.getByRole( 'link', { name: 'New experience' } ).click();
@@ -83,7 +80,7 @@ test( 'F06-B01: interactive example previews before save, reopens, and stops on 
 	const insert = page.getByRole( 'button', {
 		name: 'Insert calculator example',
 	} );
-	const preview = page.getByRole( 'button', { name: 'Preview example' } );
+	const preview = page.getByRole( 'button', { name: 'Preview HTML' } );
 	const close = page.getByRole( 'button', { name: 'Close preview' } );
 	const viewport = page.locator( '#wpex-preview-viewport' );
 	const inner = viewport.frameLocator( 'iframe' ).frameLocator( 'iframe' );
@@ -122,7 +119,7 @@ test( 'F06-B01: interactive example previews before save, reopens, and stops on 
 	await expect( inner.locator( 'output' ) ).toHaveText( '£40.00' );
 
 	await source.fill( html + '<p>Unsaved change</p>' );
-	await expect( preview ).toBeDisabled();
+	await expect( preview ).toBeEnabled();
 	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
 	await page.reload();
 	await expect( source ).toHaveValue( html );
@@ -148,15 +145,15 @@ test( 'F06-B01: preview example does not replace saved source', async ( {
 	await page
 		.getByRole( 'button', { name: 'Insert calculator example' } )
 		.click();
-	await page.getByRole( 'button', { name: 'Preview example' } ).click();
+	await page.getByRole( 'button', { name: 'Preview HTML' } ).click();
 	await expect(
 		page.locator( '#wpex-preview-viewport > iframe' )
 	).toBeVisible();
 	await page.reload();
 	await expect( source ).toHaveValue( original );
 	await expect(
-		page.getByRole( 'button', { name: 'Preview example' } )
-	).toBeDisabled();
+		page.getByRole( 'button', { name: 'Preview HTML' } )
+	).toBeEnabled();
 } );
 
 test( 'F02-B01: shared runtime runs a controlled fixture in a public WordPress page', async ( {
@@ -223,7 +220,7 @@ test( 'F02-B02/B03: local WordPress observer sees no requests from the wrapped f
 	await expect( page ).toHaveURL( /page=wpex-experiences/ );
 } );
 
-test( 'F05-B01: import and download a standalone HTML document without execution', async ( {
+test( 'F05-B01/F06-B01: round-trip standalone HTML without implicit execution', async ( {
 	page,
 } ) => {
 	await logIn( page, 'admin', 'password' );
@@ -232,7 +229,10 @@ test( 'F05-B01: import and download a standalone HTML document without execution
 	const input = page.getByLabel( 'Import HTML file' );
 	const download = page.getByRole( 'button', { name: 'Download HTML' } );
 	const html =
-		'<!doctype html><html lang="en"><head><style>p{color:red}</style></head><body><p>£</p><script>window.__wpexExecuted = true;</script></body></html>';
+		'<!doctype html><html lang="en"><body><label>Colour <select><option>red</option><option>blue</option></select></label>' +
+		'<svg width="60" height="60"><circle cx="30" cy="30" r="25" fill="red"/></svg>' +
+		'<script>window.__wpexExecuted = true;document.querySelector("select").onchange = (event) => ' +
+		'document.querySelector("circle").setAttribute("fill", event.target.value);</script></body></html>';
 
 	await expect( download ).toBeDisabled();
 	await input.setInputFiles( {
@@ -254,8 +254,8 @@ test( 'F05-B01: import and download a standalone HTML document without execution
 	await expect( input ).toBeDisabled();
 	await expect( download ).toBeEnabled();
 	await expect(
-		page.getByRole( 'button', { name: 'Preview example' } )
-	).toBeDisabled();
+		page.getByRole( 'button', { name: 'Preview HTML' } )
+	).toBeEnabled();
 	expect(
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
@@ -277,9 +277,34 @@ test( 'F05-B01: import and download a standalone HTML document without execution
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 	await expect( source ).toHaveValue( html );
+	await page.reload();
+	await expect( source ).toHaveValue( html );
+	await expect(
+		page.getByRole( 'button', { name: 'Preview HTML' } )
+	).toBeEnabled();
+	await expect(
+		page.getByRole( 'button', { name: 'Publish saved HTML' } )
+	).toBeEnabled();
+	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
+		'Not published.'
+	);
+	await expect( page.locator( '#wpex-preview-viewport iframe' ) ).toHaveCount(
+		0
+	);
+	await expect( page.getByLabel( 'Colour' ) ).toHaveCount( 0 );
 	expect(
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
+	await page.getByRole( 'button', { name: 'Preview HTML' } ).click();
+	const preview = page
+		.locator( '#wpex-preview-viewport' )
+		.frameLocator( 'iframe' )
+		.frameLocator( 'iframe' );
+	await preview.getByLabel( 'Colour' ).selectOption( 'blue' );
+	await expect( preview.locator( 'circle' ) ).toHaveAttribute(
+		'fill',
+		'blue'
+	);
 } );
 
 test( 'F06-B01: source and preview share a responsive workspace', async ( {
@@ -302,7 +327,7 @@ test( 'F06-B01: source and preview share a responsive workspace', async ( {
 	await page
 		.getByRole( 'button', { name: 'Insert calculator example' } )
 		.click();
-	await preview.getByRole( 'button', { name: 'Preview example' } ).click();
+	await preview.getByRole( 'button', { name: 'Preview HTML' } ).click();
 	await expect(
 		preview
 			.frameLocator( 'iframe' )
@@ -320,4 +345,85 @@ test( 'F06-B01: source and preview share a responsive workspace', async ( {
 	await expect(
 		preview.getByRole( 'button', { name: 'Close preview' } )
 	).toBeEnabled();
+} );
+
+test( 'F06-B01/F02-B01: the admin previews unsaved HTML', async ( {
+	page,
+} ) => {
+	await logIn( page, 'admin', 'password' );
+	await page.goto( editorUrl );
+
+	const html =
+		'<!doctype html><style>button{color:blue}</style>' +
+		'<button type="button">Add points</button><output>0</output>' +
+		'<script>let points = 0; document.querySelector("button").onclick = () => {' +
+		'document.querySelector("output").value = points += 2; };</script>';
+	const source = page.getByLabel( 'HTML source' );
+	await page.getByLabel( 'Title', { exact: true } ).fill( 'Points counter' );
+	await source.fill( html );
+	await page.getByRole( 'button', { name: 'Save draft' } ).click();
+	await expect( page ).toHaveURL( /experience_id=\d+/ );
+	await page.waitForFunction(
+		() => typeof window.wpExperiencesRuntime?.mount === 'function'
+	);
+	const previewButton = page.getByRole( 'button', {
+		name: 'Preview HTML',
+	} );
+	const viewport = page.locator( '#wpex-preview-viewport' );
+	const outer = viewport.frameLocator( 'iframe' );
+	const preview = outer.frameLocator( 'iframe' );
+
+	for ( const points of [ 3, 5 ] ) {
+		const editedHtml = html.replace( 'points += 2', 'points += ' + points );
+		await source.evaluate( ( editor, value ) => {
+			editor.value = value;
+			editor.dispatchEvent(
+				new window.Event( 'input', { bubbles: true } )
+			);
+		}, editedHtml );
+		await expect( source ).toHaveValue( editedHtml );
+		await expect( previewButton ).toBeEnabled();
+		await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
+
+		await previewButton.click();
+		await expect( viewport.locator( 'iframe' ) ).toHaveAttribute(
+			'sandbox',
+			'allow-scripts'
+		);
+		await expect( preview.locator( 'output' ) ).toHaveText( '0' );
+		await expect( outer.locator( 'iframe' ) ).toHaveAttribute(
+			'sandbox',
+			'allow-scripts'
+		);
+		const button = preview.getByRole( 'button', { name: 'Add points' } );
+		await expect( button ).toHaveCSS( 'color', 'rgb(0, 0, 255)' );
+		await button.click();
+		await expect( preview.locator( 'output' ) ).toHaveText(
+			String( points )
+		);
+		await expect(
+			page.getByRole( 'button', { name: 'Add points' } )
+		).toHaveCount( 0 );
+	}
+
+	await source.evaluate( ( editor ) => {
+		editor.value = 'a'.repeat( 2 * 1024 * 1024 + 1 );
+		editor.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+	} );
+	await previewButton.click();
+	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
+	await expect( page.locator( '#wpex-preview-status' ) ).toHaveText(
+		'The preview could not start.'
+	);
+
+	await page.reload();
+	await expect( source ).toHaveValue( html );
+	await expect( previewButton ).toBeEnabled();
+	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
+	await previewButton.click();
+	await preview.getByRole( 'button', { name: 'Add points' } ).click();
+	await expect( preview.locator( 'output' ) ).toHaveText( '2' );
+	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
+		'Not published.'
+	);
 } );

@@ -13,7 +13,7 @@
 
 [![Quality](https://github.com/g-elwell/wp-experiences/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/g-elwell/wp-experiences/actions/workflows/quality.yml)
 
-> **Early development preview.** Draft authoring, interactive preview, explicit publication and Gutenberg embedding of the bundled calculator are available. General-purpose execution remains disabled. Do not install on production sites.
+> **Early development preview.** Draft authoring, interactive preview, explicit publication and Gutenberg embedding of self-contained HTML are available. Do not install on production sites.
 
 ## What is an Experience?
 
@@ -33,12 +33,12 @@ The first slice is intentionally small:
 
 - Create a draft by importing or pasting a single standalone HTML document with embedded CSS and JavaScript in **Experiences**. Download the current editor source as index.html. Store the HTML directly, without separate CSS/JS files or a package format.
 - Save, reopen and edit source in a private WordPress library.
-- Preserve imported or edited source as text without executing it in the WordPress admin.
-- Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Switch between standard and tall preview sizes without resetting the calculator. Editing the example closes and disables preview.
+- Keep imported or edited source inert in the editor. Select **Preview HTML** to run the current unsaved document in the sandbox. Editing closes the preview.
+- Insert the bundled discount calculator into an empty source field, preview it interactively before saving, then save, reopen and preview again. Switch between standard and tall preview sizes without resetting the calculator.
 
-- Publish the saved bundled example explicitly, then insert it into a post with the **Experience** block. The published release is independent of subsequent draft edits.
+- Publish the saved HTML explicitly, then insert it into a post with the **Experience** block. The published release is independent of subsequent draft edits.
 
-General-purpose preview and publication remain gated. Authoring and public execution are deliberately separate: arbitrary code execution will not be enabled until the [runtime security gate](docs/demo-milestone.md#security-gate) has been met.
+See the [runtime security decision](docs/runtime-security.md#approved-v1-admin-preview-gate) for the admin preview checks and limitations.
 
 ## Try in WordPress Playground
 
@@ -63,7 +63,7 @@ If the secret is not configured, existing internal `playground-build` publicatio
 npx @wp-playground/cli@3.1.72 server --blueprint=./playground.zip
 ```
 
-The bundled demo seeds a **Discount calculator** draft. Open **Experiences**, preview and publish the saved example, then add an **Experience** block to a post and select it to see the published frontend interaction. Arbitrary authored source remains non-executable.
+The bundled demo seeds a **Discount calculator** draft. Open **Experiences**, preview and publish the saved example, then add an **Experience** block to a post and select it to see the published frontend interaction.
 
 ## Development
 

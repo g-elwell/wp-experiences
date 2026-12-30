@@ -10,17 +10,19 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 	test.setTimeout( 60000 );
 	await logIn( page, 'admin', 'password' );
 	await page.goto( '/wp-admin/admin.php?page=wpex-experiences' );
-	const title = 'Fallback calculator ' + browserName;
+	const title = 'Fallback counter ' + browserName;
 	await page.getByLabel( 'Title', { exact: true } ).fill( title );
 	await page
-		.getByRole( 'button', { name: 'Insert calculator example' } )
-		.click();
+		.getByLabel( 'HTML source' )
+		.fill(
+			'<!doctype html><output>Loading</output><script>document.querySelector("output").value = "Ready";</script>'
+		);
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 	const id = Number(
 		new URL( page.url() ).searchParams.get( 'experience_id' )
 	);
-	await page.getByRole( 'button', { name: 'Publish saved example' } ).click();
+	await page.getByRole( 'button', { name: 'Publish saved HTML' } ).click();
 	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
 		'Published: ' + title
 	);
@@ -74,7 +76,7 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 		const block = reader.locator( '.wp-block-wpex-experience' );
 		const outer = block.locator( 'iframe' );
 		const inner = outer.contentFrame().frameLocator( 'iframe' );
-		await expect( inner.locator( 'output' ) ).toHaveText( '£40.00' );
+		await expect( inner.locator( 'output' ) ).toHaveText( 'Ready' );
 		const fallback = block.locator( 'details.wpex-runtime-fallback' );
 		await expect( fallback ).toHaveJSProperty( 'open', false );
 		await fallback.locator( 'summary' ).click();
@@ -82,9 +84,8 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 			fallback.getByText( /requires JavaScript/ )
 		).toBeVisible();
 
-		// A stricter host CSP allows the external plugin bundle but blocks
-		// inline bootstrap execution. The plugin must not relax host policy
-		// or remove its help based on a synchronous mount result.
+		// An inline-script restriction blocks delivery of the saved release
+		// even when the external view script can load.
 		const publicUrl = reader.url();
 		await reader.route( publicUrl, async ( route ) => {
 			const response = await route.fetch();
@@ -97,14 +98,8 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 			} );
 		} );
 		await reader.reload();
-		await expect( outer ).toBeVisible();
-		await expect( outer.contentFrame().locator( 'body' ) ).toBeAttached();
-		await reader.waitForTimeout( 1000 );
-		await expect( outer.contentFrame().locator( 'iframe' ) ).toHaveCount(
-			0
-		);
-		await expect( fallback ).toHaveJSProperty( 'open', false );
-		await fallback.locator( 'summary' ).click();
+		await expect( outer ).toHaveCount( 0 );
+		await expect( fallback ).toHaveJSProperty( 'open', true );
 		await expect(
 			fallback.getByText( /requires JavaScript/ )
 		).toBeVisible();
