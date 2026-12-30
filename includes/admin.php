@@ -24,7 +24,7 @@ function register_experience_menu(): void {
 }
 
 /**
- * Enqueue the editor styles, runtime and example-only preview.
+ * Enqueue the editor styles, runtime and draft preview.
  *
  * @param string $hook_suffix Current admin screen.
  * @return void
@@ -135,18 +135,18 @@ function render_experience_editor(): void {
 					<textarea id="wpex-html" name="wpex_html" class="code" rows="20" required aria-describedby="wpex-source-description"><?php echo esc_textarea( "\n" . $html ); ?></textarea>
 				</section>
 				<section class="wpex-preview-pane" aria-labelledby="wpex-preview-heading" id="wpex-preview-controls"
-					data-unavailable="<?php esc_attr_e( 'Interactive preview is available only for the unmodified bundled example.', 'wp-experiences' ); ?>"
-					data-ready="<?php esc_attr_e( 'The bundled example is ready to preview.', 'wp-experiences' ); ?>"
-					data-open="<?php esc_attr_e( 'Previewing the example without saving your draft.', 'wp-experiences' ); ?>"
-					data-error="<?php esc_attr_e( 'The example preview could not start.', 'wp-experiences' ); ?>"
+					data-unavailable="<?php esc_attr_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?>"
+					data-ready="<?php esc_attr_e( 'The HTML is ready to preview.', 'wp-experiences' ); ?>"
+					data-open="<?php esc_attr_e( 'Previewing the HTML without saving your draft.', 'wp-experiences' ); ?>"
+					data-error="<?php esc_attr_e( 'The preview could not start.', 'wp-experiences' ); ?>"
 					data-script-error="<?php esc_attr_e( 'Preview error', 'wp-experiences' ); ?>"
-					data-frame-title="<?php esc_attr_e( 'Experience example preview', 'wp-experiences' ); ?>">
+					data-frame-title="<?php esc_attr_e( 'Experience preview', 'wp-experiences' ); ?>">
 					<div class="wpex-pane-header">
 						<h3 id="wpex-preview-heading"><?php esc_html_e( 'Preview', 'wp-experiences' ); ?></h3>
 					</div>
 					<div class="wpex-preview-stage">
 						<div class="wpex-toolbar-actions">
-							<button type="button" class="button" id="wpex-preview-example" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Preview example', 'wp-experiences' ); ?></button>
+							<button type="button" class="button" id="wpex-preview-draft" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Preview HTML', 'wp-experiences' ); ?></button>
 							<button type="button" class="button" id="wpex-close-preview" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Close preview', 'wp-experiences' ); ?></button>
 							<div id="wpex-preview-size-controls" hidden>
 								<label for="wpex-preview-height"><?php esc_html_e( 'Preview height', 'wp-experiences' ); ?></label>
@@ -157,7 +157,7 @@ function render_experience_editor(): void {
 							</div>
 						</div>
 						<div id="wpex-preview-viewport" hidden></div>
-						<p id="wpex-preview-status" role="status"><?php esc_html_e( 'Interactive preview is available only for the unmodified bundled example.', 'wp-experiences' ); ?></p>
+						<p id="wpex-preview-status" role="status"><?php esc_html_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?></p>
 					</div>
 				</section>
 			</div>

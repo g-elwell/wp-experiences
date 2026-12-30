@@ -73,7 +73,7 @@ for ( const authenticated of [ true, false ] ) {
 			// The fixture receives only a synthetic test nonce, not a real
 			// publication nonce or production secret. A valid nonce alone
 			// must not make a sandboxed POST reach the WordPress observer.
-			await actor.evaluate(
+			const source = await actor.evaluate(
 				( { target, nonce } ) => {
 					const host = document.createElement( 'section' );
 					host.id = 'wpex-security-probe';
@@ -98,7 +98,7 @@ for ( const authenticated of [ true, false ] ) {
 						url: new URL( target, window.location.href ).href,
 						nonce,
 					} );
-					const source =
+					return (
 						'<p id="isolation">pending</p><p id="network">pending</p><button id="message">Send message</button><button id="submit">Submit form</button><script>' +
 						`
 						const { url, nonce } = ${ config };
@@ -152,16 +152,31 @@ for ( const authenticated of [ true, false ] ) {
 						};
 						` +
 						'</scr' +
-						'ipt>';
-					window.wpExperiencesRuntime.mount(
-						host,
-						source,
-						'WordPress security probe'
+						'ipt>'
 					);
 				},
 				{ target: mutation, nonce: before.mutation_nonce }
 			);
-			const host = actor.locator( '#wpex-security-probe' );
+			const host = actor.locator(
+				authenticated
+					? '#wpex-preview-viewport'
+					: '#wpex-security-probe'
+			);
+			if ( authenticated ) {
+				await actor.getByLabel( 'HTML source' ).fill( source );
+				await expect( host.locator( 'iframe' ) ).toHaveCount( 0 );
+				await actor
+					.getByRole( 'button', { name: 'Preview HTML' } )
+					.click();
+			} else {
+				await actor.evaluate( ( html ) => {
+					window.wpExperiencesRuntime.mount(
+						document.getElementById( 'wpex-security-probe' ),
+						html,
+						'WordPress security probe'
+					);
+				}, source );
+			}
 			const outer = host.locator( 'iframe' );
 			const inner = outer.contentFrame().frameLocator( 'iframe' );
 			await expect( inner.locator( '#isolation' ) ).toHaveText(
@@ -183,7 +198,7 @@ for ( const authenticated of [ true, false ] ) {
 			await actor.waitForTimeout( 1000 );
 			await expect( actor ).toHaveURL( hostUrl );
 			await expect( outer ).toHaveCSS( 'height', '360px' );
-			await expect( host.locator( '#wpex-host-sentinel' ) ).toHaveText(
+			await expect( actor.locator( '#wpex-host-sentinel' ) ).toHaveText(
 				'Host sentinel'
 			);
 			expect(

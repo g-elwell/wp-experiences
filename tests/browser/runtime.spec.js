@@ -91,9 +91,7 @@ test( 'F02-B03 diagnostic: observe iframe self-navigation', async ( {
 		.poll(
 			async () => await ( await request.get( '/probe-results' ) ).json()
 		)
-		.toContain( url );
-	const after = await ( await request.get( '/probe-results' ) ).json();
-	expect( after ).toEqual( [ ...before, url ] );
+		.toEqual( [ ...before, url ] );
 	testInfo.annotations.push( {
 		type: 'security-gate-blocker',
 		description: 'Sandboxed self-navigation reached the HTTP server.',
