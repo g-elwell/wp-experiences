@@ -280,8 +280,8 @@ test( 'F05-B01/F06-B01: round-trip standalone HTML without implicit execution', 
 		page.getByRole( 'button', { name: 'Preview HTML' } )
 	).toBeEnabled();
 	await expect(
-		page.getByRole( 'button', { name: 'Publish saved example' } )
-	).toBeDisabled();
+		page.getByRole( 'button', { name: 'Publish saved HTML' } )
+	).toBeEnabled();
 	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
 		'Not published.'
 	);

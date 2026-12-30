@@ -11,11 +11,15 @@ test( 'F01-B04/B06/B09 and F03-B01: publish, select and render two independent i
 } ) => {
 	await logIn( page, 'admin', 'password' );
 	await page.goto( editorUrl );
-	const title = 'Published calculator ' + browserName;
+	const title = 'Published counter ' + browserName;
 	await page.getByLabel( 'Title', { exact: true } ).fill( title );
 	await page
-		.getByRole( 'button', { name: 'Insert calculator example' } )
-		.click();
+		.getByLabel( 'HTML source' )
+		.fill(
+			'<!doctype html><button type="button">Add points</button><output>0</output>' +
+				'<script>window.wpexCounterRan = true; document.querySelector("button").onclick = () => {' +
+				'const output = document.querySelector("output"); output.value = Number(output.value) + 2; };</script>'
+		);
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 	const id = new URL( page.url() ).searchParams.get( 'experience_id' );
@@ -27,7 +31,8 @@ test( 'F01-B04/B06/B09 and F03-B01: publish, select and render two independent i
 		form: { action: 'wpex_publish_release', experience_id: id },
 	} );
 	expect( noNonce.status() ).toBe( 403 );
-	await page.getByRole( 'button', { name: 'Publish saved example' } ).click();
+	await page.getByLabel( 'HTML source' ).fill( '<p>Unsaved HTML</p>' );
+	await page.getByRole( 'button', { name: 'Publish saved HTML' } ).click();
 	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
 		'Published: ' + title
 	);
@@ -40,8 +45,8 @@ test( 'F01-B04/B06/B09 and F03-B01: publish, select and render two independent i
 		.fill( '<p>Unpublished candidate</p>' );
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect(
-		page.getByRole( 'button', { name: 'Publish saved example' } )
-	).toBeDisabled();
+		page.getByRole( 'button', { name: 'Publish saved HTML' } )
+	).toBeEnabled();
 	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
 		'Published: ' + title
 	);
@@ -160,12 +165,17 @@ test( 'F01-B04/B06/B09 and F03-B01: publish, select and render two independent i
 			.nth( 1 )
 			.frameLocator( 'iframe' )
 			.frameLocator( 'iframe' );
-		await expect( first.locator( 'output' ) ).toHaveText( '£40.00' );
-		await expect( second.locator( 'output' ) ).toHaveText( '£40.00' );
-		await first.getByLabel( 'Original price (£)' ).fill( '100' );
-		await first.getByRole( 'button', { name: 'Calculate' } ).click();
-		await expect( first.locator( 'output' ) ).toHaveText( '£80.00' );
-		await expect( second.locator( 'output' ) ).toHaveText( '£40.00' );
+		await expect( first.locator( 'output' ) ).toHaveText( '0' );
+		await expect( second.locator( 'output' ) ).toHaveText( '0' );
+		await first.getByRole( 'button', { name: 'Add points' } ).click();
+		await expect( first.locator( 'output' ) ).toHaveText( '2' );
+		await expect( second.locator( 'output' ) ).toHaveText( '0' );
+		await expect(
+			reader.getByRole( 'button', { name: 'Add points' } )
+		).toHaveCount( 0 );
+		expect(
+			await reader.evaluate( () => window.wpexCounterRan )
+		).toBeUndefined();
 		await expect( reader.getByText( 'Unpublished candidate' ) ).toHaveCount(
 			0
 		);
