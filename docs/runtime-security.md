@@ -47,4 +47,6 @@ The owner approved this narrower gate for #15. Use the containing-frame runtime 
 
 Keep the default-deny runtime policy. Prefetch/DNS and WebRTC/UDP coverage remains incomplete and is an accepted test limitation for V1 admin preview. The earlier UDP control was inconclusive. The owner also accepted the absence of hard CPU and memory quotas. Record browser and commit evidence when closing the gate.
 
+Local evidence for candidate `dc67443`: 30 runtime probes and 13 WordPress browser checks passed per engine on Chromium, Firefox and WebKit. The Firefox publication picker passed on an isolated retry with a 60-second limit after the initial 30-second timeout. WordPress checks used Playground because Docker was unavailable. These results do not replace the required CI workflows.
+
 Public execution stays gated for #16. Verify release source selection, failed publication, private candidate source protection and the anonymous reader boundary in that increment.
