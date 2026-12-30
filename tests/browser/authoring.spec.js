@@ -229,7 +229,10 @@ test( 'F05-B01/F06-B01: round-trip standalone HTML without implicit execution', 
 	const input = page.getByLabel( 'Import HTML file' );
 	const download = page.getByRole( 'button', { name: 'Download HTML' } );
 	const html =
-		'<!doctype html><html lang="en"><head><style>p{color:red}</style></head><body><button type="button">Count £</button><output>0</output><script>window.__wpexExecuted = true;document.querySelector("button").addEventListener("click",()=>document.querySelector("output").textContent="1");</script></body></html>';
+		'<!doctype html><html lang="en"><body><label>Colour <select><option>red</option><option>blue</option></select></label>' +
+		'<svg width="60" height="60"><circle cx="30" cy="30" r="25" fill="red"/></svg>' +
+		'<script>window.__wpexExecuted = true;document.querySelector("select").onchange = (event) => ' +
+		'document.querySelector("circle").setAttribute("fill", event.target.value);</script></body></html>';
 
 	await expect( download ).toBeDisabled();
 	await input.setInputFiles( {
@@ -288,12 +291,20 @@ test( 'F05-B01/F06-B01: round-trip standalone HTML without implicit execution', 
 	await expect( page.locator( '#wpex-preview-viewport iframe' ) ).toHaveCount(
 		0
 	);
-	await expect( page.getByRole( 'button', { name: 'Count £' } ) ).toHaveCount(
-		0
-	);
+	await expect( page.getByLabel( 'Colour' ) ).toHaveCount( 0 );
 	expect(
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
+	await page.getByRole( 'button', { name: 'Preview HTML' } ).click();
+	const preview = page
+		.locator( '#wpex-preview-viewport' )
+		.frameLocator( 'iframe' )
+		.frameLocator( 'iframe' );
+	await preview.getByLabel( 'Colour' ).selectOption( 'blue' );
+	await expect( preview.locator( 'circle' ) ).toHaveAttribute(
+		'fill',
+		'blue'
+	);
 } );
 
 test( 'F06-B01: source and preview share a responsive workspace', async ( {
