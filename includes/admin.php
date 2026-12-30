@@ -192,12 +192,12 @@ function render_experience_editor(): void {
 						}
 						?>
 					</p>
-					<p class="wpex-description"><?php esc_html_e( 'Publish the last saved example to make it available in the Experience block. Unsaved changes and subsequent draft edits do not alter the published release.', 'wp-experiences' ); ?></p>
+					<p class="wpex-description"><?php esc_html_e( 'Publish the last saved HTML to make it available in the Experience block. Unsaved changes and subsequent draft edits do not alter the published release.', 'wp-experiences' ); ?></p>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="wpex_publish_release">
 						<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 						<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
-						<button type="submit" class="button" <?php disabled( ! is_bundled_calculator( $html ) ); ?>><?php esc_html_e( 'Publish saved example', 'wp-experiences' ); ?></button>
+						<button type="submit" class="button" <?php disabled( ! validate_experience_source( $html ) ); ?>><?php esc_html_e( 'Publish saved HTML', 'wp-experiences' ); ?></button>
 					</form>
 				</section>
 			<?php endif; ?>

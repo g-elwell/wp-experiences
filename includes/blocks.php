@@ -73,14 +73,21 @@ function render_experience_block( array $attributes ): string {
 		return '';
 	}
 
-	// The browser mounts only the packaged example identified by this marker,
-	// never HTML supplied by a post, attribute, or candidate draft.
-	$wrapper = get_block_wrapper_attributes(
+	$mount_id = 'wpex-release-' . wp_generate_uuid4();
+	$payload  = wp_json_encode(
 		array(
-			'data-wpex-example' => $release['example'],
-			'data-wpex-title'   => $release['title'],
-		)
+			'mountId' => $mount_id,
+			'title'   => $release['title'],
+			'source'  => $release['source'],
+		),
+		JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 	);
+	if ( false === $payload || wp_script_is( 'wpex-block-view', 'done' )
+		|| ! wp_add_inline_script( 'wpex-block-view', '(window.wpexReleaseQueue ??= []).push(' . $payload . ');', 'before' ) ) {
+		return '';
+	}
+
+	$wrapper = get_block_wrapper_attributes( array( 'id' => $mount_id ) );
 
 	return sprintf(
 		'<div %1$s><p class="wpex-runtime-fallback">%2$s</p></div>',
