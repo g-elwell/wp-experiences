@@ -38,12 +38,18 @@ After M02 approval, extend the existing release and block infrastructure to inde
 ### Milestone exit criteria
 
 - [ ] Runtime trust boundary agreed by the owner; security tests support the approved guarantees across Chromium, Firefox and WebKit. Residual risks recorded; no misleading guarantees or weakened checks.
-- [ ] Independently authored test-only HTML, not included in production code, completes import/paste → unsaved interactive preview → edit and preview → save → reopen → download → explicit publication → select in Gutenberg → anonymous frontend interaction.
-- [ ] A second materially different artifact exercises the supported self-contained profile. Public behaviour is that of the actual approved release; two instances retain independent state. Editing the candidate does not change the published result; explicit republication does.
+- [x] Independently authored test-only HTML, not included in production code, completes import/paste → unsaved interactive preview → edit and preview → save → reopen → download → explicit publication → select in Gutenberg → anonymous frontend interaction.
+- [x] A second materially different artifact exercises the supported self-contained profile. Public behaviour is that of the actual approved release; two instances retain independent state. Editing the candidate does not change the published result; explicit republication does.
 - [ ] Unauthorized management/publication is rejected; private source is inaccessible to readers and arbitrary block attributes cannot supply executable content. Rejected or missing releases fail closed.
-- [ ] No calculator-specific execution path remains in production. Optional bundled examples are ordinary authoring starters.
+- [x] No calculator-specific execution path remains in production. Optional bundled examples are ordinary authoring starters.
 - [ ] Map tests to F01-B01–B04/B06/B09, relevant F02 contracts, F03-B01, F05-B01 and F06-B01. Use real WordPress integration/browser checks and existing reproducible CI; record partial coverage, unrun checks, browser limitations and actual merge/build evidence. Verify the current Playground bundle and document its limitations.
 - [ ] Update README, feature status and architecture with demonstrated behaviour only; avoid broad claims about arbitrary HTML compatibility or marking optional capabilities complete.
+
+### Verification of `4f6f885`
+
+The full journey passed locally in WordPress Playground on Chromium, Firefox and WebKit. The test imports a counter, previews an unsaved edit, checks the reopened download byte for byte, publishes the saved source, and verifies two independent anonymous instances. A later draft save leaves the old behavior intact, and explicit republication updates both instances. A separate imported SVG colour picker verifies a different interaction profile across the same engines.
+
+The packaged Playground Blueprint booted and listed its seeded draft. Docker was unavailable, so the expanded journey ran against Playground rather than wp-env. The runtime and release checks from #30 and #31 ran in GitHub CI. The expanded journey still needs its own CI run before milestone closure.
 
 ## M03a — Curated demo (prior increment)
 
