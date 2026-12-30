@@ -2,9 +2,9 @@
 
 Reprioritised 26 December 2026. Feature contracts remain authoritative; milestones cut across feature areas. This file owns delivery order and milestone acceptance; GitHub issues track implementation. Do not mark contracts complete without evidence.
 
-## Current milestone — a genuine author-to-reader vertical slice (M02 + M03b)
+## Completed milestone — a genuine author-to-reader vertical slice (M02 + M03b)
 
-The curated M03a demo proved draft persistence, interactive preview of the bundled calculator, explicit publication, a Gutenberg picker and public execution. These are real but intentionally constrained: preview and publication require the exact bundled example and the public runtime mounts packaged source. PR #11 added classified problematic-code tests, not approval of general execution. The next product milestone removes those example-only dependencies **after** the security boundary is agreed.
+The curated M03a demo established draft persistence, interactive preview, explicit publication, a Gutenberg picker and public execution using the bundled calculator. M02 and M03b removed the calculator dependency after approval of the runtime boundary. The next work is reader fallback and failure handling in [#18](https://github.com/g-elwell/wp-experiences/issues/18).
 
 Success means an administrator can bring an independently authored, self-contained HTML document (inline CSS/JS), preview the actual unsaved source, save and reopen it, explicitly publish the saved source, choose the released Experience in Gutenberg and experience its actual interaction on the anonymous public page. Subsequent draft edits must not change the published result.
 
@@ -37,19 +37,19 @@ After M02 approval, extend the existing release and block infrastructure to inde
 
 ### Milestone exit criteria
 
-- [ ] Runtime trust boundary agreed by the owner; security tests support the approved guarantees across Chromium, Firefox and WebKit. Residual risks recorded; no misleading guarantees or weakened checks.
+- [x] Runtime trust boundary agreed by the owner; security tests support the approved guarantees across Chromium, Firefox and WebKit. Residual risks recorded; no misleading guarantees or weakened checks.
 - [x] Independently authored test-only HTML, not included in production code, completes import/paste → unsaved interactive preview → edit and preview → save → reopen → download → explicit publication → select in Gutenberg → anonymous frontend interaction.
 - [x] A second materially different artifact exercises the supported self-contained profile. Public behaviour is that of the actual approved release; two instances retain independent state. Editing the candidate does not change the published result; explicit republication does.
-- [ ] Unauthorized management/publication is rejected; private source is inaccessible to readers and arbitrary block attributes cannot supply executable content. Rejected or missing releases fail closed.
+- [x] Unauthorized management/publication is rejected; private source is inaccessible to readers and arbitrary block attributes cannot supply executable content. Rejected or missing releases fail closed.
 - [x] No calculator-specific execution path remains in production. Optional bundled examples are ordinary authoring starters.
-- [ ] Map tests to F01-B01–B04/B06/B09, relevant F02 contracts, F03-B01, F05-B01 and F06-B01. Use real WordPress integration/browser checks and existing reproducible CI; record partial coverage, unrun checks, browser limitations and actual merge/build evidence. Verify the current Playground bundle and document its limitations.
-- [ ] Update README, feature status and architecture with demonstrated behaviour only; avoid broad claims about arbitrary HTML compatibility or marking optional capabilities complete.
+- [x] Map tests to F01-B01–B04/B06/B09, relevant F02 contracts, F03-B01, F05-B01 and F06-B01. Use real WordPress integration/browser checks and existing reproducible CI; record partial coverage, unrun checks, browser limitations and actual merge/build evidence. Verify the current Playground bundle and document its limitations.
+- [x] Update README, feature status and architecture with demonstrated behaviour only; avoid broad claims about arbitrary HTML compatibility or marking optional capabilities complete.
 
 ### Verification of `4f6f885`
 
 The full journey passed locally in WordPress Playground on Chromium, Firefox and WebKit. The test imports a counter, previews an unsaved edit, checks the reopened download byte for byte, publishes the saved source, and verifies two independent anonymous instances. A later draft save leaves the old behavior intact, and explicit republication updates both instances. A separate imported SVG colour picker verifies a different interaction profile across the same engines.
 
-The packaged Playground Blueprint booted and listed its seeded draft. Docker was unavailable, so the expanded journey ran against Playground rather than wp-env. The runtime and release checks from #30 and #31 ran in GitHub CI. The expanded journey still needs its own CI run before milestone closure.
+The packaged Playground Blueprint booted and listed its seeded draft. Docker was unavailable, so the expanded journey ran against Playground rather than wp-env. The runtime and release checks from #30 and #31 ran in GitHub CI. The expanded journey passed the [WordPress integration and Playground jobs](https://github.com/g-elwell/wp-experiences/actions/runs/52806131633) and [runtime probes in all three engines](https://github.com/g-elwell/wp-experiences/actions/runs/52806131650) on PR #32, merged at `d01fb00`. [#17](https://github.com/g-elwell/wp-experiences/issues/17) closed on merge.
 
 ## M03a — Curated demo (prior increment)
 
