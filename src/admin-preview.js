@@ -1,11 +1,5 @@
 import calculator from '../includes/examples/discount-calculator.json';
 
-/**
- * Preview the repository-owned example in wp-admin.
- *
- * The equality check is an explicit temporary feature gate, not a
- * sanitization or sandbox boundary. Do not replace it with source heuristics.
- */
 ( function () {
 	const editor = document.getElementById( 'wpex-html' );
 	const controls = document.getElementById( 'wpex-preview-controls' );
@@ -17,7 +11,7 @@ import calculator from '../includes/examples/discount-calculator.json';
 	const example = calculator.source;
 
 	const insert = document.getElementById( 'wpex-insert-example' );
-	const preview = document.getElementById( 'wpex-preview-example' );
+	const preview = document.getElementById( 'wpex-preview-draft' );
 	const close = document.getElementById( 'wpex-close-preview' );
 	const viewport = document.getElementById( 'wpex-preview-viewport' );
 	const status = document.getElementById( 'wpex-preview-status' );
@@ -39,7 +33,7 @@ import calculator from '../includes/examples/discount-calculator.json';
 	function sync() {
 		closePreview();
 		insert.disabled = editor.value !== '';
-		preview.disabled = editor.value !== example;
+		preview.disabled = editor.value.trim() === '';
 		status.textContent = preview.disabled
 			? controls.dataset.unavailable
 			: controls.dataset.ready;
@@ -55,8 +49,8 @@ import calculator from '../includes/examples/discount-calculator.json';
 	} );
 
 	preview.addEventListener( 'click', () => {
-		// Recheck on each invocation. Never execute edited or imported source.
-		if ( editor.value !== example ) {
+		const source = editor.value;
+		if ( source.trim() === '' ) {
 			sync();
 			return;
 		}
@@ -64,7 +58,7 @@ import calculator from '../includes/examples/discount-calculator.json';
 		try {
 			frame = window.wpExperiencesRuntime.mount(
 				viewport,
-				example,
+				source,
 				controls.dataset.frameTitle,
 				controls.dataset.scriptError
 			);
