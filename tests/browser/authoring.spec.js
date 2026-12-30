@@ -338,3 +338,83 @@ test( 'F06-B01: source and preview share a responsive workspace', async ( {
 		preview.getByRole( 'button', { name: 'Close preview' } )
 	).toBeEnabled();
 } );
+
+test( 'F06-B01/F02-B01: the admin runtime previews unsaved HTML in the test browser', async ( {
+	page,
+} ) => {
+	await logIn( page, 'admin', 'password' );
+	await page.goto( editorUrl );
+
+	const html =
+		'<!doctype html><style>button{color:blue}</style>' +
+		'<button type="button">Add points</button><output>0</output>' +
+		'<script>let points = 0; document.querySelector("button").onclick = () => {' +
+		'document.querySelector("output").value = points += 2; };</script>';
+	const source = page.getByLabel( 'HTML source' );
+	await page.getByLabel( 'Title', { exact: true } ).fill( 'Points counter' );
+	await source.fill( html );
+	await page.getByRole( 'button', { name: 'Save draft' } ).click();
+	await expect( page ).toHaveURL( /experience_id=\d+/ );
+	await page.waitForFunction(
+		() => typeof window.wpExperiencesRuntime?.mount === 'function'
+	);
+	const previewButton = page.getByRole( 'button', {
+		name: 'Preview example',
+	} );
+	const viewport = page.locator( '#wpex-preview-viewport' );
+	const outer = viewport.frameLocator( 'iframe' );
+	const preview = outer.frameLocator( 'iframe' );
+
+	for ( const points of [ 3, 5 ] ) {
+		const editedHtml = html.replace( 'points += 2', 'points += ' + points );
+		await source.evaluate( ( editor, value ) => {
+			editor.value = value;
+			editor.dispatchEvent(
+				new window.Event( 'input', { bubbles: true } )
+			);
+		}, editedHtml );
+		await expect( source ).toHaveValue( editedHtml );
+		await expect( previewButton ).toBeDisabled();
+		await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
+
+		// Exercise the shipped runtime from the test browser. WordPress
+		// still serves the normal gated editor with no test entry point.
+		await source.evaluate( ( editor ) => {
+			const container = document.getElementById(
+				'wpex-preview-viewport'
+			);
+			window.wpExperiencesRuntime.mount(
+				container,
+				editor.value,
+				'Points counter preview'
+			);
+			container.hidden = false;
+		} );
+		await expect( viewport.locator( 'iframe' ) ).toHaveAttribute(
+			'sandbox',
+			'allow-scripts'
+		);
+		await expect( preview.locator( 'output' ) ).toHaveText( '0' );
+		await expect( outer.locator( 'iframe' ) ).toHaveAttribute(
+			'sandbox',
+			'allow-scripts'
+		);
+		const button = preview.getByRole( 'button', { name: 'Add points' } );
+		await expect( button ).toHaveCSS( 'color', 'rgb(0, 0, 255)' );
+		await button.click();
+		await expect( preview.locator( 'output' ) ).toHaveText(
+			String( points )
+		);
+		await expect(
+			page.getByRole( 'button', { name: 'Add points' } )
+		).toHaveCount( 0 );
+	}
+
+	await page.reload();
+	await expect( source ).toHaveValue( html );
+	await expect( previewButton ).toBeDisabled();
+	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
+	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
+		'Not published.'
+	);
+} );
