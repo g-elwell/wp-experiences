@@ -59,6 +59,18 @@ Shipped explicit approval of the exact versioned repository-owned calculator, a 
 
 Exercise independently authored licensed artifacts, measure compatibility, usability and performance. Improve author/reader failure feedback within the approved boundary; preserve accessible fallback and avoid claiming universal error detection. Complete the source-agnostic editor usability work without tying controls to the example. Prioritise configuration, theme integration, reuse and AI authoring based on observed friction.
 
+### First compatibility pass
+
+Tested three [original, test-only examples](../tests/browser/fixtures/m04) on `d877e77` in WordPress Playground. Each was imported, previewed, saved, published and exercised anonymously. Each also ran as a standalone browser control. The fixtures have no third-party dependencies.
+
+| Example | Chromium and Firefox | WebKit |
+| --- | --- | --- |
+| Distance converter with a native submit handler | Clicking Convert leaves the result unchanged | Converts 5 km to 3.11 mi |
+| Palette picker with an inline ES module and Shadow DOM | The button changes the output to Teal | Same |
+| Tally with local storage and an in-memory fallback | The counter increments and reports Session only | Same |
+
+Preview and public behavior matched within each engine. The standalone converter worked in all three engines and the standalone tally retained its count on reload. Treat submit-driven interaction as a portability gap and browser storage as unavailable to the embedded artifact. These observations describe interaction compatibility within the existing sandbox. The pass did not measure performance or cover third-party artifacts.
+
 Deferred: schema extraction, promoted variations, advanced restoration, release history/pinning, usage indexing, ZIP/remote import adapters, multi-file execution, specialised Web Component tooling, external hosting, sharing and AI integration. HTML-first remains the baseline; Web Components optional. No new feature areas or build service.
 
 Follow AGENTS.md, engineering conventions and existing contracts. Use focused PRs and concise pinned status summaries; verify CI and actual merge status. No auto-merge without explicit policy.
