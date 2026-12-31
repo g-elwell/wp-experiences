@@ -71,6 +71,7 @@ try {
 	wp_set_current_user( 0 );
 	$html    = $render( $draft_id );
 	$payload = wp_scripts()->get_inline_script_data( 'wpex-block-view', 'before' );
+	check( str_contains( $html, '<details class="wpex-runtime-fallback" open><summary>' ), 'F03-B01: native reader help is open before JavaScript runs' );
 	check( str_contains( $html, 'wpex-release-' ) && str_contains( $payload, 'Published source' ), 'F03-B01: anonymous render mounts approved source' );
 	check( ! str_contains( $payload, '</script>' ) && ! str_contains( $html, 'Published source' ) && ! str_contains( $payload, 'Unpublished candidate' ) && ! str_contains( $payload, 'Forged attribute source' ), 'F01-B06: release delivery escapes script boundaries and omits candidate' );
 	check( '' === $render( $other_id ), 'F03-B01: no fallback to arbitrary candidate' );

@@ -4,6 +4,7 @@ module.exports = defineConfig( {
 	testDir: '.',
 	testMatch: [
 		'authoring.spec.js',
+		'fallback.spec.js',
 		'publication.spec.js',
 		'security.spec.js',
 	],

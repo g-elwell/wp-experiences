@@ -13,7 +13,14 @@ for ( const { mountId, source, title } of releases ) {
 
 	try {
 		window.wpExperiencesRuntime.mount( container, source, title );
-		container.querySelector( '.wpex-runtime-fallback' )?.remove();
+		// Mounting creates the viewport. It does not establish child readiness.
+		const fallback = container.querySelector(
+			'details.wpex-runtime-fallback'
+		);
+		if ( fallback ) {
+			container.append( fallback );
+			fallback.open = false;
+		}
 	} catch {
 		// The native fallback remains when the runtime cannot mount.
 	}
