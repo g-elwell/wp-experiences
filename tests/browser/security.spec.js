@@ -1,7 +1,8 @@
 const { test, expect } = require( '@playwright/test' );
 const { logIn } = require( './login' );
 
-const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
+const editorUrl =
+	'/wp-admin/edit.php?post_type=wpex_experience&page=wpex-experiences';
 const results = '/wp-admin/admin-ajax.php?action=wpex_runtime_test_results';
 const mutation = '/wp-admin/admin-ajax.php?action=wpex_runtime_test_mutate';
 

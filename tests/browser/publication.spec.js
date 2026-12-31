@@ -4,7 +4,8 @@ const { test, expect } = require( '@playwright/test' );
 
 const { logIn } = require( './login' );
 
-const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
+const editorUrl =
+	'/wp-admin/edit.php?post_type=wpex_experience&page=wpex-experiences';
 
 test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader journey', async ( {
 	page,
@@ -37,7 +38,6 @@ test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader 
 	await source.fill( editedHtml );
 	await preview.getByRole( 'button', { name: 'Add points' } ).click();
 	await expect( preview.locator( 'output' ) ).toHaveText( '2' );
-	await expect( page ).not.toHaveURL( /experience_id=/ );
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 	const id = new URL( page.url() ).searchParams.get( 'experience_id' );

@@ -3,7 +3,8 @@ const { Buffer } = require( 'buffer' );
 
 const { logIn } = require( './login' );
 
-const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
+const editorUrl =
+	'/wp-admin/edit.php?post_type=wpex_experience&page=wpex-experiences';
 
 test( 'F06-B01/F05-B01: create, reopen and edit HTML without executing it in the host', async ( {
 	page,
@@ -28,9 +29,12 @@ test( 'F06-B01/F05-B01: create, reopen and edit HTML without executing it in the
 		} )
 	).toBeVisible();
 
-	await page.getByRole( 'link', { name: 'New experience' } ).click();
-	await page.getByText( 'Recent drafts', { exact: true } ).click();
-	await page.getByRole( 'link', { name: title } ).first().click();
+	await page.getByRole( 'link', { name: 'All experiences' } ).click();
+	await expect( page ).toHaveURL( /edit.php\?post_type=wpex_experience$/ );
+	await page
+		.getByRole( 'link', { name: title, exact: true } )
+		.first()
+		.click();
 	await expect( page.getByLabel( 'Title', { exact: true } ) ).toHaveValue(
 		title
 	);
@@ -320,4 +324,46 @@ test( 'F06-B01/F02-B01: the admin previews unsaved HTML', async ( {
 	await expect( page.locator( '#wpex-release-status' ) ).toHaveText(
 		'Not published.'
 	);
+} );
+
+test( 'F06-B01: the native list opens the editor and autosaved HTML can be recovered', async ( {
+	page,
+} ) => {
+	test.slow();
+	await logIn( page, 'admin', 'password' );
+	await page.goto( '/wp-admin/edit.php?post_type=wpex_experience' );
+	await page
+		.getByRole( 'main' )
+		.getByRole( 'link', { name: 'Add Experience', exact: true } )
+		.click();
+	const title = 'Autosave recovery fixture';
+	const source = page.getByLabel( 'HTML source' );
+	await page.getByLabel( 'Title', { exact: true } ).fill( title );
+	await source.fill( '<p>First draft</p>' );
+	const status = page.locator( '#wpex-autosave-status' );
+	await expect( status ).toHaveText( 'Autosaved.', { timeout: 30000 } );
+	await expect( page ).toHaveURL( /experience_id=\d+/ );
+
+	await page.getByRole( 'link', { name: 'All experiences' } ).click();
+	const row = page.getByRole( 'row' ).filter( { hasText: title } );
+	await expect(
+		row.getByText( 'Not published', { exact: true } )
+	).toBeVisible();
+	await row.getByRole( 'link', { name: title, exact: true } ).click();
+	await expect( source ).toHaveValue( '<p>First draft</p>' );
+
+	const recovery = '<p>Autosaved source \\ &amp;</p>';
+	await source.fill( recovery );
+	await expect( status ).toHaveText( 'Autosaved.', { timeout: 30000 } );
+	await page.reload();
+	await expect( source ).toHaveValue( '<p>First draft</p>' );
+	await page
+		.getByRole( 'link', { name: 'Recover autosaved changes' } )
+		.click();
+	await expect( source ).toHaveValue( recovery );
+	await page.getByRole( 'button', { name: 'Save draft' } ).click();
+	await expect( source ).toHaveValue( recovery );
+	await expect(
+		page.getByRole( 'link', { name: 'Recover autosaved changes' } )
+	).toHaveCount( 0 );
 } );
