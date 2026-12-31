@@ -85,104 +85,118 @@ test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader 
 	);
 
 	// A normal editor can select the released identity, not manage its source.
-	await page.context().clearCookies();
-	await logIn( page, 'wpex-editor', 'wpex-test-password' );
-	const denied = await page.request.post( '/wp-admin/admin-post.php', {
-		form: { action: 'wpex_publish_release', experience_id: id },
+	const editorPage = await browser.newPage( {
+		baseURL: new URL( page.url() ).origin,
 	} );
-	expect( denied.status() ).toBe( 403 );
-	await page.goto( '/wp-admin/post-new.php' );
-	await page.waitForFunction(
-		() =>
-			window.wp?.blocks?.getBlockType( 'wpex/experience' ) &&
-			window.wp.data.select( 'core/block-editor' ) &&
-			window.wp.data.select( 'core/editor' )?.getCurrentPost()?.id
-	);
-	const closeGuide = page.getByRole( 'button', {
-		name: 'Close',
-		exact: true,
-	} );
-	if ( await closeGuide.first().isVisible() ) {
-		await closeGuide.first().click();
-	}
-	// Use Gutenberg's native insertion API, then exercise the visible pickers.
-	await page.evaluate( async () => {
-		const block = () => window.wp.blocks.createBlock( 'wpex/experience' );
-		await window.wp.data
-			.dispatch( 'core/block-editor' )
-			.insertBlocks( [ block(), block() ] );
-	} );
-	// Confirm the store accepted both insertions before waiting for the UI.
-	await expect
-		.poll( () =>
-			page.evaluate(
-				() =>
-					window.wp.data
-						.select( 'core/block-editor' )
-						.getBlocks()
-						.filter( ( block ) => block.name === 'wpex/experience' )
-						.length
-			)
-		)
-		.toBe( 2 );
-
-	// The canvas can be mounted or replaced while Gutenberg initialises.
-	// Resolve the actual rendered controls rather than sampling iframe
-	// existence once and waiting on a stale choice of document.
-	let canvas = page;
-	await expect
-		.poll( async () => {
-			const count = await page
-				.getByLabel( 'Published Experience', { exact: true } )
-				.count();
-			canvas = page;
-			if ( count === 2 ) {
-				return count;
+	let postId;
+	try {
+		await logIn( editorPage, 'wpex-editor', 'wpex-test-password' );
+		const denied = await editorPage.request.post(
+			'/wp-admin/admin-post.php',
+			{
+				form: { action: 'wpex_publish_release', experience_id: id },
 			}
-			const frame = page.locator( 'iframe[name="editor-canvas"]' );
-			if ( await frame.count() ) {
-				canvas = frame.contentFrame();
-				return canvas
+		);
+		expect( denied.status() ).toBe( 403 );
+		await editorPage.goto( '/wp-admin/post-new.php' );
+		await editorPage.waitForFunction(
+			() =>
+				window.wp?.blocks?.getBlockType( 'wpex/experience' ) &&
+				window.wp.data.select( 'core/block-editor' ) &&
+				window.wp.data.select( 'core/editor' )?.getCurrentPost()?.id
+		);
+		const closeGuide = editorPage.getByRole( 'button', {
+			name: 'Close',
+			exact: true,
+		} );
+		if ( await closeGuide.first().isVisible() ) {
+			await closeGuide.first().click();
+		}
+		// Use Gutenberg's native insertion API, then exercise the visible pickers.
+		await editorPage.evaluate( async () => {
+			const block = () =>
+				window.wp.blocks.createBlock( 'wpex/experience' );
+			await window.wp.data
+				.dispatch( 'core/block-editor' )
+				.insertBlocks( [ block(), block() ] );
+		} );
+		// Confirm the store accepted both insertions before waiting for the UI.
+		await expect
+			.poll( () =>
+				editorPage.evaluate(
+					() =>
+						window.wp.data
+							.select( 'core/block-editor' )
+							.getBlocks()
+							.filter(
+								( block ) => block.name === 'wpex/experience'
+							).length
+				)
+			)
+			.toBe( 2 );
+
+		// The canvas can be mounted or replaced while Gutenberg initialises.
+		// Resolve the actual rendered controls rather than sampling iframe
+		// existence once and waiting on a stale choice of document.
+		let canvas = editorPage;
+		await expect
+			.poll( async () => {
+				const count = await editorPage
 					.getByLabel( 'Published Experience', { exact: true } )
 					.count();
-			}
-			return count;
-		} )
-		.toBe( 2 );
-	const pickers = canvas.getByLabel( 'Published Experience', {
-		exact: true,
-	} );
-	await expect(
-		pickers.nth( 0 ).locator( 'option', { hasText: title } )
-	).toHaveCount( 1 );
-	await expect(
-		pickers
-			.nth( 0 )
-			.getByRole( 'option', { name: candidateTitle, exact: true } )
-	).toHaveCount( 0 );
-	await pickers.nth( 0 ).selectOption( id );
-	await pickers.nth( 1 ).selectOption( id );
+				canvas = editorPage;
+				if ( count === 2 ) {
+					return count;
+				}
+				const frame = editorPage.locator(
+					'iframe[name="editor-canvas"]'
+				);
+				if ( await frame.count() ) {
+					canvas = frame.contentFrame();
+					return canvas
+						.getByLabel( 'Published Experience', { exact: true } )
+						.count();
+				}
+				return count;
+			} )
+			.toBe( 2 );
+		const pickers = canvas.getByLabel( 'Published Experience', {
+			exact: true,
+		} );
+		await expect(
+			pickers.nth( 0 ).locator( 'option', { hasText: title } )
+		).toHaveCount( 1 );
+		await expect(
+			pickers
+				.nth( 0 )
+				.getByRole( 'option', { name: candidateTitle, exact: true } )
+		).toHaveCount( 0 );
+		await pickers.nth( 0 ).selectOption( id );
+		await pickers.nth( 1 ).selectOption( id );
 
-	const chosen = await page.evaluate( () =>
-		window.wp.data
-			.select( 'core/block-editor' )
-			.getBlocks()
-			.filter( ( block ) => block.name === 'wpex/experience' )
-			.map( ( block ) => block.attributes.experienceId )
-	);
-	expect( chosen ).toEqual( [ Number( id ), Number( id ) ] );
+		const chosen = await editorPage.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.filter( ( block ) => block.name === 'wpex/experience' )
+				.map( ( block ) => block.attributes.experienceId )
+		);
+		expect( chosen ).toEqual( [ Number( id ), Number( id ) ] );
 
-	const postId = await page.evaluate( async ( name ) => {
-		const editor = window.wp.data.dispatch( 'core/editor' );
-		editor.editPost( { title: name, status: 'publish' } );
-		await editor.savePost();
-		return window.wp.data.select( 'core/editor' ).getCurrentPostId();
-	}, 'Experience demo ' + browserName );
-	await page.waitForFunction(
-		() =>
-			window.wp.data.select( 'core/editor' ).getCurrentPost().status ===
-			'publish'
-	);
+		postId = await editorPage.evaluate( async ( name ) => {
+			const editor = window.wp.data.dispatch( 'core/editor' );
+			editor.editPost( { title: name, status: 'publish' } );
+			await editor.savePost();
+			return window.wp.data.select( 'core/editor' ).getCurrentPostId();
+		}, 'Experience demo ' + browserName );
+		await editorPage.waitForFunction(
+			() =>
+				window.wp.data.select( 'core/editor' ).getCurrentPost()
+					.status === 'publish'
+		);
+	} finally {
+		await editorPage.close();
+	}
 
 	const anonymous = await browser.newContext();
 	try {
@@ -216,8 +230,6 @@ test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader 
 		await expect( reader.getByText( 'Unpublished candidate' ) ).toHaveCount(
 			0
 		);
-		await page.context().clearCookies();
-		await logIn( page, 'admin', 'password' );
 		await page.goto( editorUrl + '&experience_id=' + id );
 		await expect( source ).toHaveValue( '<p>Unpublished candidate</p>' );
 		await page

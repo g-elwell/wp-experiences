@@ -42,7 +42,9 @@ $render = static function ( int $id ): string {
 
 try {
 	check( null === \WPExperiences\get_experience_release( $draft_id ), 'F01-B09: no implicit release' );
-	check( '' === $render( $draft_id ), 'F03-B01: unpublished candidate renders nothing' );
+	$unavailable = $render( $draft_id );
+	check( str_contains( $unavailable, 'This interactive experience is unavailable.' ), 'F03-B01: unpublished candidate shows an unavailable status' );
+	check( $unavailable === $render( PHP_INT_MAX ), 'F03-B01: missing release shows the same status' );
 
 	wp_set_current_user( 0 );
 	check( is_wp_error( \WPExperiences\publish_experience_release( $draft_id ) ), 'F01-B02: anonymous publication denied' );
@@ -74,14 +76,14 @@ try {
 	check( str_contains( $html, '<details class="wpex-runtime-fallback" open><summary>' ), 'F03-B01: native reader help is open before JavaScript runs' );
 	check( str_contains( $html, 'wpex-release-' ) && str_contains( $payload, 'Published source' ), 'F03-B01: anonymous render mounts approved source' );
 	check( ! str_contains( $payload, '</script>' ) && ! str_contains( $html, 'Published source' ) && ! str_contains( $payload, 'Unpublished candidate' ) && ! str_contains( $payload, 'Forged attribute source' ), 'F01-B06: release delivery escapes script boundaries and omits candidate' );
-	check( '' === $render( $other_id ), 'F03-B01: no fallback to arbitrary candidate' );
+	check( $unavailable === $render( $other_id ), 'F03-B01: no fallback to arbitrary candidate' );
 	wp_set_current_user( $admins[0]->ID );
 
 	// Simulate a damaged snapshot; the renderer must not execute its contents.
 	$damaged           = $release;
 	$damaged['source'] = array( 'invalid' );
 	update_post_meta( $draft_id, '_wpex_release', wp_slash( $damaged ) );
-	check( null === \WPExperiences\get_experience_release( $draft_id ) && '' === $render( $draft_id ), 'F02: unrecognised snapshot fails closed' );
+	check( null === \WPExperiences\get_experience_release( $draft_id ) && $unavailable === $render( $draft_id ), 'F02: unrecognised snapshot fails closed' );
 } finally {
 	wp_set_current_user( $admins[0]->ID );
 	wp_delete_post( $draft_id, true );

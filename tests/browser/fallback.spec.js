@@ -44,7 +44,7 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 				content:
 					'<!-- wp:wpex/experience ' +
 					JSON.stringify( { experienceId } ) +
-					' /-->',
+					' /--><!-- wp:wpex/experience {"experienceId":2147483647} /-->',
 			},
 		} );
 		return post.id;
@@ -57,8 +57,12 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 	try {
 		const reader = await noJavaScript.newPage();
 		await reader.goto( url );
-		const block = reader.locator( '.wp-block-wpex-experience' );
-		await expect( block ).toHaveCount( 1 );
+		const blocks = reader.locator( '.wp-block-wpex-experience' );
+		const block = blocks.first();
+		await expect( blocks ).toHaveCount( 2 );
+		await expect( blocks.last() ).toHaveText(
+			'This interactive experience is unavailable.'
+		);
 		await expect( block.locator( 'iframe' ) ).toHaveCount( 0 );
 		const fallback = block.locator( 'details.wpex-runtime-fallback' );
 		await expect( fallback ).toHaveAttribute( 'open', '' );
@@ -73,7 +77,8 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 	try {
 		const reader = await anonymous.newPage();
 		await reader.goto( url );
-		const block = reader.locator( '.wp-block-wpex-experience' );
+		const blocks = reader.locator( '.wp-block-wpex-experience' );
+		const block = blocks.first();
 		const outer = block.locator( 'iframe' );
 		const inner = outer.contentFrame().frameLocator( 'iframe' );
 		await expect( inner.locator( 'output' ) ).toHaveText( 'Ready' );
@@ -99,10 +104,14 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 		} );
 		await reader.reload();
 		await expect( outer ).toHaveCount( 0 );
+		await expect( blocks.last().locator( 'iframe' ) ).toHaveCount( 0 );
 		await expect( fallback ).toHaveJSProperty( 'open', true );
 		await expect(
 			fallback.getByText( /requires JavaScript/ )
 		).toBeVisible();
+		await reader.unroute( publicUrl );
+		await reader.reload();
+		await expect( inner.locator( 'output' ) ).toHaveText( 'Ready' );
 	} finally {
 		await anonymous.close();
 	}
