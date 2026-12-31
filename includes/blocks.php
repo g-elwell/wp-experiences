@@ -70,7 +70,7 @@ function render_experience_block( array $attributes ): string {
 
 	$release = get_experience_release( $id );
 	if ( null === $release ) {
-		return '';
+		return render_unavailable_experience();
 	}
 
 	$mount_id = 'wpex-release-' . wp_generate_uuid4();
@@ -84,7 +84,7 @@ function render_experience_block( array $attributes ): string {
 	);
 	if ( false === $payload || wp_script_is( 'wpex-block-view', 'done' )
 		|| ! wp_add_inline_script( 'wpex-block-view', '(window.wpexReleaseQueue ??= []).push(' . $payload . ');', 'before' ) ) {
-		return '';
+		return render_unavailable_experience();
 	}
 
 	$wrapper = get_block_wrapper_attributes( array( 'id' => $mount_id ) );
@@ -94,5 +94,18 @@ function render_experience_block( array $attributes ): string {
 		$wrapper,
 		esc_html__( 'Experience not working?', 'wp-experiences' ),
 		esc_html__( 'This interactive experience requires JavaScript. If it does not load, your browser or the site may be blocking it.', 'wp-experiences' )
+	);
+}
+
+/**
+ * Render a reader-facing status when a selected Experience cannot be delivered.
+ *
+ * @return string
+ */
+function render_unavailable_experience(): string {
+	return sprintf(
+		'<div %1$s><p>%2$s</p></div>',
+		get_block_wrapper_attributes(),
+		esc_html__( 'This interactive experience is unavailable.', 'wp-experiences' )
 	);
 }
