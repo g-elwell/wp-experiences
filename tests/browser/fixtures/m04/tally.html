@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Saved tally</title>
+<button>Add one</button>
+<output>0</output>
+<p role="status"></p>
+<script>
+  let count = 0;
+  try {
+    count = Number(localStorage.getItem('tally') || 0);
+  } catch {
+    document.querySelector('[role=status]').textContent = 'Session only';
+  }
+  const output = document.querySelector('output');
+  output.value = count;
+  document.querySelector('button').addEventListener('click', () => {
+    output.value = ++count;
+    try {
+      localStorage.setItem('tally', count);
+    } catch {
+      // Keep the in-memory tally available.
+    }
+  });
+</script>
+</html>

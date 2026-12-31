@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Palette picker</title>
+<palette-picker></palette-picker>
+<script type="module">
+  customElements.define('palette-picker', class extends HTMLElement {
+    connectedCallback() {
+      const root = this.attachShadow({ mode: 'open' });
+      root.innerHTML = '<button>Choose teal</button><output>Blue</output>';
+      root.querySelector('button').addEventListener('click', () => {
+        root.querySelector('output').value = 'Teal';
+      });
+    }
+  });
+</script>
+</html>

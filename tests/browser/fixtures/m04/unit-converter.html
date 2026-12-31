@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Distance converter</title>
+<form>
+  <label>Kilometres <input type="number" min="0" required value="5"></label>
+  <button>Convert</button>
+  <output>Enter a distance</output>
+</form>
+<script>
+  document.querySelector('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const kilometres = document.querySelector('input').valueAsNumber;
+    document.querySelector('output').value = (kilometres * 0.621371).toFixed(2) + ' mi';
+  });
+</script>
+</html>
