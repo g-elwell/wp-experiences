@@ -29,17 +29,12 @@ test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader 
 		buffer: Buffer.from( html ),
 	} );
 	await expect( source ).toHaveValue( html );
-	const previewButton = page.getByRole( 'button', { name: 'Preview HTML' } );
 	const viewport = page.locator( '#wpex-preview-viewport' );
 	const preview = viewport.frameLocator( 'iframe' ).frameLocator( 'iframe' );
-	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
-	await previewButton.click();
 	await preview.getByRole( 'button', { name: 'Add points' } ).click();
 	await expect( preview.locator( 'output' ) ).toHaveText( '1' );
 	const editedHtml = html.replace( '+ 1;', '+ 2;' );
 	await source.fill( editedHtml );
-	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
-	await previewButton.click();
 	await preview.getByRole( 'button', { name: 'Add points' } ).click();
 	await expect( preview.locator( 'output' ) ).toHaveText( '2' );
 	await expect( page ).not.toHaveURL( /experience_id=/ );

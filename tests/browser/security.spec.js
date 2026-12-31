@@ -164,10 +164,6 @@ for ( const authenticated of [ true, false ] ) {
 			);
 			if ( authenticated ) {
 				await actor.getByLabel( 'HTML source' ).fill( source );
-				await expect( host.locator( 'iframe' ) ).toHaveCount( 0 );
-				await actor
-					.getByRole( 'button', { name: 'Preview HTML' } )
-					.click();
 			} else {
 				await actor.evaluate( ( html ) => {
 					window.wpExperiencesRuntime.mount(

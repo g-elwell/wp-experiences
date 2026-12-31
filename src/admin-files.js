@@ -1,6 +1,6 @@
 /**
  * Import and export a standalone document as inert editor text.
- * The save service still validates source; importing never previews or saves it.
+ * The save service still validates source; importing only updates the editor.
  */
 ( function () {
 	const editor = document.getElementById( 'wpex-html' );

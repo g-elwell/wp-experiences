@@ -96,91 +96,42 @@ function render_experience_editor(): void {
 		<div class="wpex-page-header">
 			<h1><?php esc_html_e( 'Experiences', 'wp-experiences' ); ?></h1>
 			<a class="button" href="<?php echo esc_url( experience_editor_url() ); ?>"><?php esc_html_e( 'New experience', 'wp-experiences' ); ?></a>
-		</div>
-		<form class="wpex-workspace" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="wpex_save_draft">
-			<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
-			<?php wp_nonce_field( 'wpex_save_draft_' . $post_id ); ?>
-			<div class="wpex-workspace-header">
-				<h2><?php echo $post_id ? esc_html__( 'Edit draft', 'wp-experiences' ) : esc_html__( 'Create draft', 'wp-experiences' ); ?></h2>
-				<?php submit_button( __( 'Save draft', 'wp-experiences' ), 'primary', 'submit', false ); ?>
-			</div>
-			<div class="wpex-workspace-details">
-				<p class="wpex-description" id="wpex-source-description"><?php esc_html_e( 'Import or paste one standalone HTML document with embedded CSS and JavaScript. Saving a draft does not execute or publish its source.', 'wp-experiences' ); ?></p>
-				<label for="wpex-title"><?php esc_html_e( 'Title', 'wp-experiences' ); ?></label>
-				<input type="text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
-			</div>
-			<div class="wpex-source-toolbar">
-				<div id="wpex-file-controls"
-					data-invalid="<?php esc_attr_e( 'Choose a non-empty UTF-8 HTML file up to 2 MiB.', 'wp-experiences' ); ?>"
-					data-not-empty="<?php esc_attr_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?>"
-					data-imported="<?php esc_attr_e( 'HTML imported into the editor. Save the draft to keep it.', 'wp-experiences' ); ?>">
-					<div class="wpex-toolbar-actions">
-						<div class="wpex-file-input">
-							<label for="wpex-import-html"><?php esc_html_e( 'Import HTML file', 'wp-experiences' ); ?></label>
-							<input id="wpex-import-html" type="file" accept=".html,.htm,text/html" aria-describedby="wpex-file-help" disabled>
-						</div>
-						<button type="button" class="button" id="wpex-export-html" disabled><?php esc_html_e( 'Download HTML', 'wp-experiences' ); ?></button>
-						<button type="button" class="button" id="wpex-insert-example" disabled><?php esc_html_e( 'Insert calculator example', 'wp-experiences' ); ?></button>
-					</div>
-					<p class="wpex-description" id="wpex-file-help"><?php esc_html_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?></p>
-					<p id="wpex-file-status" role="status"></p>
+			<details class="wpex-draft-menu">
+				<summary class="button"><?php esc_html_e( 'Recent drafts', 'wp-experiences' ); ?></summary>
+				<div class="wpex-draft-popover">
+					<?php $has_drafts = false; ?>
+					<ul class="wpex-draft-list">
+						<?php foreach ( $drafts as $draft_id ) : ?>
+							<?php if ( can_edit_experience_draft( $draft_id ) ) : ?>
+								<?php $has_drafts = true; ?>
+								<li><a href="<?php echo esc_url( experience_editor_url( $draft_id ) ); ?>" aria-current="<?php echo esc_attr( $draft_id === $post_id ? 'page' : 'false' ); ?>"><?php echo esc_html( get_the_title( $draft_id ) ); ?></a></li>
+							<?php endif; ?>
+						<?php endforeach; ?>
+					</ul>
+					<?php if ( ! $has_drafts ) : ?>
+						<p class="wpex-description"><?php esc_html_e( 'No drafts yet. Save an experience to find it here.', 'wp-experiences' ); ?></p>
+					<?php endif; ?>
 				</div>
+			</details>
+		</div>
+		<div class="wpex-workspace-header">
+			<div class="wpex-workspace-details">
+				<label for="wpex-title"><?php esc_html_e( 'Title', 'wp-experiences' ); ?></label>
+				<input form="wpex-draft-form" type="text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
 			</div>
-			<div class="wpex-editor-panes">
-				<section class="wpex-source-pane" aria-label="<?php esc_attr_e( 'Source editor', 'wp-experiences' ); ?>">
-					<div class="wpex-pane-header">
-						<h3><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></h3>
-					</div>
-					<textarea id="wpex-html" name="wpex_html" class="code" rows="20" required aria-describedby="wpex-source-description"><?php echo esc_textarea( "\n" . $html ); ?></textarea>
-				</section>
-				<section class="wpex-preview-pane" aria-labelledby="wpex-preview-heading" id="wpex-preview-controls"
-					data-unavailable="<?php esc_attr_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?>"
-					data-ready="<?php esc_attr_e( 'The HTML is ready to preview.', 'wp-experiences' ); ?>"
-					data-open="<?php esc_attr_e( 'Previewing the HTML without saving your draft.', 'wp-experiences' ); ?>"
-					data-error="<?php esc_attr_e( 'The preview could not start.', 'wp-experiences' ); ?>"
-					data-script-error="<?php esc_attr_e( 'Preview error', 'wp-experiences' ); ?>"
-					data-frame-title="<?php esc_attr_e( 'Experience preview', 'wp-experiences' ); ?>">
-					<div class="wpex-pane-header">
-						<h3 id="wpex-preview-heading"><?php esc_html_e( 'Preview', 'wp-experiences' ); ?></h3>
-					</div>
-					<div class="wpex-preview-stage">
-						<div class="wpex-toolbar-actions">
-							<button type="button" class="button" id="wpex-preview-draft" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Preview HTML', 'wp-experiences' ); ?></button>
-							<button type="button" class="button" id="wpex-close-preview" aria-controls="wpex-preview-viewport" disabled><?php esc_html_e( 'Close preview', 'wp-experiences' ); ?></button>
-							<div id="wpex-preview-size-controls" hidden>
-								<label for="wpex-preview-height"><?php esc_html_e( 'Preview height', 'wp-experiences' ); ?></label>
-								<select id="wpex-preview-height" disabled>
-									<option value="360"><?php esc_html_e( 'Standard', 'wp-experiences' ); ?></option>
-									<option value="640"><?php esc_html_e( 'Tall', 'wp-experiences' ); ?></option>
-								</select>
-							</div>
-						</div>
-						<div id="wpex-preview-viewport" hidden></div>
-						<p id="wpex-preview-status" role="status"><?php esc_html_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?></p>
-					</div>
-				</section>
-			</div>
-		</form>
-		<div class="wpex-editor-footer">
-			<section class="wpex-secondary-panel" aria-labelledby="wpex-drafts-heading">
-				<h2 id="wpex-drafts-heading"><?php esc_html_e( 'Recent drafts', 'wp-experiences' ); ?></h2>
-				<?php $has_drafts = false; ?>
-				<ul class="wpex-draft-list">
-					<?php foreach ( $drafts as $draft_id ) : ?>
-						<?php if ( can_edit_experience_draft( $draft_id ) ) : ?>
-							<?php $has_drafts = true; ?>
-							<li><a href="<?php echo esc_url( experience_editor_url( $draft_id ) ); ?>" aria-current="<?php echo esc_attr( $draft_id === $post_id ? 'page' : 'false' ); ?>"><?php echo esc_html( get_the_title( $draft_id ) ); ?></a></li>
-						<?php endif; ?>
-					<?php endforeach; ?>
-				</ul>
-				<?php if ( ! $has_drafts ) : ?>
-					<p class="wpex-description"><?php esc_html_e( 'No drafts yet. Save an experience to find it here.', 'wp-experiences' ); ?></p>
+			<div class="wpex-workspace-actions">
+				<button form="wpex-draft-form" type="submit" class="button <?php echo $post_id && current_user_can( 'publish_wpex_experiences' ) ? 'button-secondary' : 'button-primary'; ?>"><?php esc_html_e( 'Save draft', 'wp-experiences' ); ?></button>
+				<?php if ( $post_id && current_user_can( 'publish_wpex_experiences' ) ) : ?>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="wpex_publish_release">
+						<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
+						<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
+						<button type="submit" class="button button-primary" aria-describedby="wpex-publish-help" <?php disabled( ! validate_experience_source( $html ) ); ?>><?php esc_html_e( 'Publish saved HTML', 'wp-experiences' ); ?></button>
+					</form>
 				<?php endif; ?>
-			</section>
+			</div>
 			<?php if ( $post_id && current_user_can( 'publish_wpex_experiences' ) ) : ?>
-				<section class="wpex-secondary-panel" aria-labelledby="wpex-publication-heading">
-					<h2 id="wpex-publication-heading"><?php esc_html_e( 'Publication', 'wp-experiences' ); ?></h2>
+				<div class="wpex-publication">
 					<?php $release = get_experience_release( $post_id ); ?>
 					<p id="wpex-release-status">
 						<?php
@@ -192,16 +143,55 @@ function render_experience_editor(): void {
 						}
 						?>
 					</p>
-					<p class="wpex-description"><?php esc_html_e( 'Publish the last saved HTML to make it available in the Experience block. Unsaved changes and subsequent draft edits do not alter the published release.', 'wp-experiences' ); ?></p>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<input type="hidden" name="action" value="wpex_publish_release">
-						<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
-						<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
-						<button type="submit" class="button" <?php disabled( ! validate_experience_source( $html ) ); ?>><?php esc_html_e( 'Publish saved HTML', 'wp-experiences' ); ?></button>
-					</form>
-				</section>
+					<p id="wpex-publish-help" class="wpex-description"><?php esc_html_e( 'Publishing uses the last saved draft.', 'wp-experiences' ); ?></p>
+				</div>
 			<?php endif; ?>
 		</div>
+		<form id="wpex-draft-form" class="wpex-workspace" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="wpex_save_draft">
+			<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
+			<?php wp_nonce_field( 'wpex_save_draft_' . $post_id ); ?>
+			<div class="wpex-editor-panes">
+				<section class="wpex-source-pane" aria-label="<?php esc_attr_e( 'Source editor', 'wp-experiences' ); ?>">
+					<div class="wpex-pane-header">
+						<h3><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></h3>
+					</div>
+					<div class="wpex-source-toolbar">
+						<p class="wpex-description" id="wpex-source-description"><?php esc_html_e( 'Paste a standalone HTML document with inline CSS and JavaScript, or import an HTML file.', 'wp-experiences' ); ?></p>
+						<div id="wpex-file-controls"
+							data-invalid="<?php esc_attr_e( 'Choose a non-empty UTF-8 HTML file up to 2 MiB.', 'wp-experiences' ); ?>"
+							data-not-empty="<?php esc_attr_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?>"
+							data-imported="<?php esc_attr_e( 'HTML imported into the editor. Save the draft to keep it.', 'wp-experiences' ); ?>">
+							<div class="wpex-toolbar-actions">
+								<div class="wpex-file-input">
+									<label for="wpex-import-html"><?php esc_html_e( 'Import HTML file', 'wp-experiences' ); ?></label>
+									<input id="wpex-import-html" type="file" accept=".html,.htm,text/html" aria-describedby="wpex-file-help" disabled>
+								</div>
+								<button type="button" class="button" id="wpex-export-html" disabled><?php esc_html_e( 'Download HTML', 'wp-experiences' ); ?></button>
+							</div>
+							<p class="wpex-description" id="wpex-file-help"><?php esc_html_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?></p>
+							<p id="wpex-file-status" role="status"></p>
+						</div>
+					</div>
+					<textarea id="wpex-html" name="wpex_html" class="code" rows="20" required aria-describedby="wpex-source-description"><?php echo esc_textarea( "\n" . $html ); ?></textarea>
+				</section>
+				<section class="wpex-preview-pane" aria-labelledby="wpex-preview-heading" id="wpex-preview-controls"
+					data-unavailable="<?php esc_attr_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?>"
+					data-ready="<?php esc_attr_e( 'Updating preview…', 'wp-experiences' ); ?>"
+					data-open="<?php esc_attr_e( 'Previewing the HTML without saving your draft.', 'wp-experiences' ); ?>"
+					data-error="<?php esc_attr_e( 'The preview could not start.', 'wp-experiences' ); ?>"
+					data-script-error="<?php esc_attr_e( 'Preview error', 'wp-experiences' ); ?>"
+					data-frame-title="<?php esc_attr_e( 'Experience preview', 'wp-experiences' ); ?>">
+					<div class="wpex-pane-header">
+						<h3 id="wpex-preview-heading"><?php esc_html_e( 'Preview', 'wp-experiences' ); ?></h3>
+					</div>
+					<div class="wpex-preview-stage">
+						<div id="wpex-preview-viewport" hidden></div>
+						<p id="wpex-preview-status" role="status"><?php esc_html_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?></p>
+					</div>
+				</section>
+			</div>
+		</form>
 	</div>
 	<?php
 }
