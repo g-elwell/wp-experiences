@@ -361,6 +361,15 @@ function handle_experience_autosave(): void {
 	if ( ! $post ) {
 		wp_send_json_error( null, 404 );
 	}
+	// Core keeps the existing autosave when the submitted text matches the draft.
+	if ( $post->post_title === $title && get_post_meta( $id, '_wpex_source', true ) === $html ) {
+		$autosave = wp_get_post_autosave( $id, get_current_user_id() );
+		if ( $autosave && ! wp_delete_post_revision( $autosave->ID ) ) {
+			wp_send_json_error( null, 500 );
+		}
+		wp_send_json_success();
+	}
+
 	$controller = new \WP_REST_Autosaves_Controller( 'wpex_experience' );
 	$revision   = $controller->create_post_autosave(
 		array_merge( $post->to_array(), array( 'post_title' => $title ) ),

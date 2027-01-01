@@ -308,10 +308,12 @@ test( 'F06-B01/F02-B01: the admin previews unsaved HTML', async ( {
 		).toHaveCount( 0 );
 	}
 
+	await page.clock.install();
 	await source.evaluate( ( editor ) => {
 		editor.value = 'a'.repeat( 2 * 1024 * 1024 + 1 );
 		editor.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
 	} );
+	await page.clock.runFor( 500 );
 	await expect( page.locator( '#wpex-preview-status' ) ).toHaveText(
 		'The preview could not start.'
 	);
@@ -336,7 +338,7 @@ test( 'F06-B01: the native list opens the editor and autosaved HTML can be recov
 		.getByRole( 'main' )
 		.getByRole( 'link', { name: 'Add Experience', exact: true } )
 		.click();
-	const title = 'Autosave recovery fixture';
+	const title = 'Autosave recovery fixture ' + test.info().project.name;
 	const source = page.getByLabel( 'HTML source' );
 	await page.getByLabel( 'Title', { exact: true } ).fill( title );
 	await source.fill( '<p>First draft</p>' );
