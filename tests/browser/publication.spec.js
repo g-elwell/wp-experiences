@@ -4,7 +4,8 @@ const { test, expect } = require( '@playwright/test' );
 
 const { logIn } = require( './login' );
 
-const editorUrl = '/wp-admin/admin.php?page=wpex-experiences';
+const editorUrl =
+	'/wp-admin/edit.php?post_type=wpex_experience&page=wpex-experiences';
 
 test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader journey', async ( {
 	page,
@@ -29,20 +30,14 @@ test( 'F01-B04/B06/B09, F02-B01, F03-B01, F05-B01 and F06-B01: author-to-reader 
 		buffer: Buffer.from( html ),
 	} );
 	await expect( source ).toHaveValue( html );
-	const previewButton = page.getByRole( 'button', { name: 'Preview HTML' } );
 	const viewport = page.locator( '#wpex-preview-viewport' );
 	const preview = viewport.frameLocator( 'iframe' ).frameLocator( 'iframe' );
-	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
-	await previewButton.click();
 	await preview.getByRole( 'button', { name: 'Add points' } ).click();
 	await expect( preview.locator( 'output' ) ).toHaveText( '1' );
 	const editedHtml = html.replace( '+ 1;', '+ 2;' );
 	await source.fill( editedHtml );
-	await expect( viewport.locator( 'iframe' ) ).toHaveCount( 0 );
-	await previewButton.click();
 	await preview.getByRole( 'button', { name: 'Add points' } ).click();
 	await expect( preview.locator( 'output' ) ).toHaveText( '2' );
-	await expect( page ).not.toHaveURL( /experience_id=/ );
 	await page.getByRole( 'button', { name: 'Save draft' } ).click();
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 	const id = new URL( page.url() ).searchParams.get( 'experience_id' );

@@ -79,18 +79,25 @@ jobs:
           while (( SECONDS < deadline )); do
             if curl --silent --show-error --fail --location --max-time 15 \
               --cookie playground-cookies.txt --cookie-jar playground-cookies.txt \
-              'http://127.0.0.1:9400/wp-admin/admin.php?page=wpex-experiences' -o response.html \
-              && grep -q 'Discount calculator' response.html \
-              && grep -q 'wpex-title' response.html; then
-              echo 'Packaged Blueprint booted and the Experiences screen lists its seeded draft.'
-              exit 0
+              'http://127.0.0.1:9400/wp-admin/edit.php?post_type=wpex_experience' -o response.html \
+              && grep -q 'wp-list-table' response.html; then
+              draft_id=$(sed -nE 's/.*post\.php\?post=([0-9]+)&amp;action=edit">Discount calculator<.*/\1/p' response.html)
+              if [[ "$draft_id" =~ ^[0-9]+$ ]] \
+                && curl --silent --show-error --fail --location --max-time 15 \
+                  --cookie playground-cookies.txt --cookie-jar playground-cookies.txt \
+                  "http://127.0.0.1:9400/wp-admin/post.php?post=${draft_id}&action=edit" -o editor.html \
+                && grep -q 'id="wpex-title".*value="Discount calculator"' editor.html \
+                && grep -q 'id="wpex-html"' editor.html; then
+                echo 'Packaged Blueprint lists the seeded draft and opens it in the Experience editor.'
+                exit 0
+              fi
             fi
             if ! kill -0 "$server_pid" 2>/dev/null; then
               exit 1
             fi
             sleep 2
           done
-          echo '::error::Playground did not render the Experiences screen with its seeded draft.'
+          echo '::error::Playground did not list and open the seeded Experience draft.'
           exit 1
       - uses: actions/upload-artifact@v4
         with:

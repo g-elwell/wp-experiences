@@ -9,7 +9,9 @@ test( 'F02-B06/F03-B01: published reader help remains accessible before and afte
 	// Create a real release and post, not a synthetic public DOM marker.
 	test.setTimeout( 60000 );
 	await logIn( page, 'admin', 'password' );
-	await page.goto( '/wp-admin/admin.php?page=wpex-experiences' );
+	await page.goto(
+		'/wp-admin/edit.php?post_type=wpex_experience&page=wpex-experiences'
+	);
 	const title = 'Fallback counter ' + browserName;
 	await page.getByLabel( 'Title', { exact: true } ).fill( title );
 	await page
