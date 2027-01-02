@@ -250,7 +250,6 @@ function render_experience_editor(): void {
 						<section class="wpex-preview-pane" aria-labelledby="wpex-preview-heading" id="wpex-preview-controls"
 							data-unavailable="<?php esc_attr_e( 'Add HTML to preview this Experience.', 'wp-experiences' ); ?>"
 							data-ready="<?php esc_attr_e( 'Updating preview…', 'wp-experiences' ); ?>"
-							data-open="<?php esc_attr_e( 'Previewing the HTML without saving your draft.', 'wp-experiences' ); ?>"
 							data-error="<?php esc_attr_e( 'The preview could not start.', 'wp-experiences' ); ?>"
 							data-script-error="<?php esc_attr_e( 'Preview error', 'wp-experiences' ); ?>"
 							data-frame-title="<?php esc_attr_e( 'Experience preview', 'wp-experiences' ); ?>">
