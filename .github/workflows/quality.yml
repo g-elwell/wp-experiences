@@ -1,7 +1,8 @@
 name: Quality
 on:
+  # PRs validate feature branches; validate main again after merge.
   push:
-    branches-ignore: [playground-build]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 concurrency:
