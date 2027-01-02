@@ -155,6 +155,7 @@ function render_experience_editor(): void {
 		$html   = is_string( $source ) ? $source : '';
 	}
 
+	$release           = $post_id ? get_experience_release( $post_id ) : null;
 	$can_publish_saved = validate_experience_source( $html );
 	$is_saved          = 0 !== $post_id;
 	$autosave          = $is_saved ? wp_get_post_autosave( $post_id, get_current_user_id() ) : false;
@@ -195,7 +196,6 @@ function render_experience_editor(): void {
 			</div>
 			<?php if ( $post_id && current_user_can( 'publish_wpex_experiences' ) ) : ?>
 				<div class="wpex-publication">
-					<?php $release = get_experience_release( $post_id ); ?>
 					<p id="wpex-release-status">
 						<?php
 						if ( null === $release ) {
@@ -259,6 +259,33 @@ function render_experience_editor(): void {
 				</section>
 			</div>
 		</form>
+		<?php if ( $release && $release['history'] ) : ?>
+			<section aria-labelledby="wpex-publication-history">
+				<h2 id="wpex-publication-history"><?php esc_html_e( 'Publication history', 'wp-experiences' ); ?></h2>
+				<ol>
+					<?php foreach ( array_reverse( $release['history'] ) as $entry ) : ?>
+						<li>
+							<?php
+							$format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+							printf(
+								/* translators: 1: Published experience title, 2: Publication date and time. */
+								esc_html__( '%1$s, published %2$s', 'wp-experiences' ),
+								esc_html( $entry['title'] ),
+								esc_html( (string) wp_date( $format, $entry['published_at'] ) )
+							);
+							if ( $entry['revision_id'] && wp_is_post_revision( $entry['revision_id'] ) === $post_id ) {
+								printf(
+									/* translators: %s: WordPress revision ID. */
+									' <span>' . esc_html__( '(revision %s)', 'wp-experiences' ) . '</span>',
+									esc_html( (string) $entry['revision_id'] )
+								);
+							}
+							?>
+						</li>
+					<?php endforeach; ?>
+				</ol>
+			</section>
+		<?php endif; ?>
 	</div>
 	<?php
 }
