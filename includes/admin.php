@@ -174,8 +174,7 @@ function render_experience_editor(): void {
 	?>
 	<div class="wrap wpex-editor">
 		<div class="wpex-page-header">
-			<h1><?php esc_html_e( 'Experience editor', 'wp-experiences' ); ?></h1>
-			<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=wpex_experience' ) ); ?>"><?php esc_html_e( 'All experiences', 'wp-experiences' ); ?></a>
+			<h1 id="wpex-editor-title" data-untitled="<?php esc_attr_e( 'Untitled experience', 'wp-experiences' ); ?>"><?php echo esc_html( '' !== $title ? $title : __( 'Untitled experience', 'wp-experiences' ) ); ?></h1>
 			<div class="wpex-workspace-actions">
 				<button form="wpex-draft-form" type="submit" class="button <?php echo $post_id && current_user_can( 'publish_wpex_experiences' ) ? 'button-secondary' : 'button-primary'; ?>"><?php esc_html_e( 'Save draft', 'wp-experiences' ); ?></button>
 				<?php if ( $post_id && current_user_can( 'publish_wpex_experiences' ) ) : ?>
@@ -183,20 +182,56 @@ function render_experience_editor(): void {
 						<input type="hidden" name="action" value="wpex_publish_release">
 						<input type="hidden" name="experience_id" value="<?php echo esc_attr( (string) $post_id ); ?>">
 						<?php wp_nonce_field( 'wpex_publish_release_' . $post_id ); ?>
-						<button type="submit" class="button button-primary" aria-describedby="wpex-publish-help" <?php disabled( ! $can_publish_saved ); ?>><?php esc_html_e( 'Publish saved HTML', 'wp-experiences' ); ?></button>
+						<button type="submit" class="button button-primary" <?php disabled( ! $can_publish_saved ); ?>><?php esc_html_e( 'Publish saved HTML', 'wp-experiences' ); ?></button>
 					</form>
 				<?php endif; ?>
 			</div>
 		</div>
 		<div class="wpex-editor-layout">
+			<aside class="wpex-editor-sidebar" aria-label="<?php esc_attr_e( 'Experience settings', 'wp-experiences' ); ?>">
+				<div class="wpex-sidebar-tools">
+					<div class="wpex-workspace-details">
+						<label for="wpex-title"><?php esc_html_e( 'Title', 'wp-experiences' ); ?></label>
+						<input form="wpex-draft-form" type="text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
+					</div>
+					<p class="wpex-description" id="wpex-source-description"><?php esc_html_e( 'Paste a standalone HTML document with inline CSS and JavaScript, or import an HTML file.', 'wp-experiences' ); ?></p>
+					<div id="wpex-file-controls"
+						data-invalid="<?php esc_attr_e( 'Choose a non-empty UTF-8 HTML file up to 2 MiB.', 'wp-experiences' ); ?>"
+						data-not-empty="<?php esc_attr_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?>"
+						data-imported="<?php esc_attr_e( 'HTML imported into the editor. Save the draft to keep it.', 'wp-experiences' ); ?>">
+						<div class="wpex-toolbar-actions">
+							<div class="wpex-file-input">
+								<label for="wpex-import-html"><?php esc_html_e( 'Import HTML file', 'wp-experiences' ); ?></label>
+								<input id="wpex-import-html" type="file" accept=".html,.htm,text/html" aria-describedby="wpex-file-help" disabled>
+							</div>
+							<button type="button" class="button" id="wpex-export-html" disabled><?php esc_html_e( 'Download HTML', 'wp-experiences' ); ?></button>
+						</div>
+						<p class="wpex-description" id="wpex-file-help"><?php esc_html_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?></p>
+						<p id="wpex-file-status" role="status"></p>
+					</div>
+				</div>
+				<?php if ( $is_saved ) : ?>
+					<?php
+					$history = array();
+					$format  = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+					foreach ( array_reverse( $release['history'] ?? array() ) as $entry ) {
+						$history[] = array(
+							'title'    => $entry['title'],
+							'date'     => wp_date( $format, $entry['published_at'] ),
+							'revision' => $entry['revision_id'] && wp_is_post_revision( $entry['revision_id'] ) === $post_id ? $entry['revision_id'] : 0,
+						);
+					}
+					?>
+					<div id="wpex-settings"
+						data-title="<?php echo esc_attr( $release['title'] ?? '' ); ?>"
+						data-history="<?php echo esc_attr( (string) wp_json_encode( $history ) ); ?>">
+					</div>
+				<?php endif; ?>
+			</aside>
 			<div class="wpex-editor-canvas">
 				<?php if ( $has_recovery ) : ?>
 					<p><a href="<?php echo esc_url( add_query_arg( 'recover', '1', experience_editor_url( $post_id ) ) ); ?>"><?php esc_html_e( 'Recover autosaved changes', 'wp-experiences' ); ?></a></p>
 				<?php endif; ?>
-				<div class="wpex-workspace-details">
-					<label for="wpex-title"><?php esc_html_e( 'Title', 'wp-experiences' ); ?></label>
-					<input form="wpex-draft-form" type="text" id="wpex-title" name="wpex_title" required value="<?php echo esc_attr( $title ); ?>">
-				</div>
 				<form id="wpex-draft-form" class="wpex-workspace"
 					data-autosave-nonce="<?php echo esc_attr( wp_create_nonce( 'wpex_autosave' ) ); ?>"
 					data-autosave-saved="<?php esc_attr_e( 'Autosaved.', 'wp-experiences' ); ?>"
@@ -209,23 +244,6 @@ function render_experience_editor(): void {
 						<section class="wpex-source-pane" aria-label="<?php esc_attr_e( 'Source editor', 'wp-experiences' ); ?>">
 							<div class="wpex-pane-header">
 								<h3><label for="wpex-html"><?php esc_html_e( 'HTML source', 'wp-experiences' ); ?></label></h3>
-							</div>
-							<div class="wpex-source-toolbar">
-								<p class="wpex-description" id="wpex-source-description"><?php esc_html_e( 'Paste a standalone HTML document with inline CSS and JavaScript, or import an HTML file.', 'wp-experiences' ); ?></p>
-								<div id="wpex-file-controls"
-									data-invalid="<?php esc_attr_e( 'Choose a non-empty UTF-8 HTML file up to 2 MiB.', 'wp-experiences' ); ?>"
-									data-not-empty="<?php esc_attr_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?>"
-									data-imported="<?php esc_attr_e( 'HTML imported into the editor. Save the draft to keep it.', 'wp-experiences' ); ?>">
-									<div class="wpex-toolbar-actions">
-										<div class="wpex-file-input">
-											<label for="wpex-import-html"><?php esc_html_e( 'Import HTML file', 'wp-experiences' ); ?></label>
-											<input id="wpex-import-html" type="file" accept=".html,.htm,text/html" aria-describedby="wpex-file-help" disabled>
-										</div>
-										<button type="button" class="button" id="wpex-export-html" disabled><?php esc_html_e( 'Download HTML', 'wp-experiences' ); ?></button>
-									</div>
-									<p class="wpex-description" id="wpex-file-help"><?php esc_html_e( 'Clear the source field before importing another file.', 'wp-experiences' ); ?></p>
-									<p id="wpex-file-status" role="status"></p>
-								</div>
 							</div>
 							<textarea id="wpex-html" name="wpex_html" class="code" rows="20" required aria-describedby="wpex-source-description"><?php echo esc_textarea( "\n" . $html ); ?></textarea>
 						</section>
@@ -247,25 +265,7 @@ function render_experience_editor(): void {
 					</div>
 				</form>
 			</div>
-			<?php if ( $is_saved ) : ?>
-				<?php
-				$history = array();
-				$format  = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
-				foreach ( array_reverse( $release['history'] ?? array() ) as $entry ) {
-					$history[] = array(
-						'title'    => $entry['title'],
-						'date'     => wp_date( $format, $entry['published_at'] ),
-						'revision' => $entry['revision_id'] && wp_is_post_revision( $entry['revision_id'] ) === $post_id ? $entry['revision_id'] : 0,
-					);
-				}
-				?>
-				<aside class="wpex-editor-sidebar" aria-label="<?php esc_attr_e( 'Experience settings', 'wp-experiences' ); ?>">
-					<div id="wpex-settings"
-						data-title="<?php echo esc_attr( $release['title'] ?? '' ); ?>"
-						data-history="<?php echo esc_attr( (string) wp_json_encode( $history ) ); ?>">
-					</div>
-				</aside>
-			<?php endif; ?>
+
 		</div>
 	</div>
 	<?php

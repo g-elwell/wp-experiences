@@ -34,6 +34,7 @@
 }
 
 .wpex-editor .wpex-page-header h1 {
+	overflow-wrap: anywhere;
 	padding: 0;
 	font-size: 16px;
 	font-weight: 600;
@@ -61,8 +62,54 @@
 
 .wpex-editor .wpex-publication-history {
 	margin: 0;
-	padding-inline-start: 1.5em;
+	padding: 0;
 	overflow-wrap: anywhere;
+}
+
+.wpex-editor .wpex-publication-history li {
+	position: relative;
+	margin: 0;
+	padding-block-end: 16px;
+	padding-inline: 20px 0;
+}
+
+.wpex-editor .wpex-publication-history li::marker {
+	content: "";
+}
+
+.wpex-editor .wpex-publication-history li::before,
+.wpex-editor .wpex-publication-history li:not(:last-child)::after {
+	position: absolute;
+	content: "";
+}
+
+.wpex-editor .wpex-publication-history li::before {
+	inset-block-start: 5px;
+	inset-inline-start: 0;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 10px;
+	height: 10px;
+	border: 1px solid var(--wpex-muted);
+	border-radius: 50%;
+	background: var(--wpex-surface);
+}
+
+.wpex-editor .wpex-publication-history li[aria-current="true"]::before {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: var(--wp-admin-theme-color, #2271b1);
+}
+
+.wpex-editor .wpex-publication-history li:not(:last-child)::after {
+	inset-block: 10px -10px;
+	inset-inline-start: 4px;
+	width: 1px;
+	background: var(--wpex-border);
+}
+
+.wpex-editor .wpex-publication-history span {
+	display: block;
+	color: var(--wpex-muted);
 }
 
 .wpex-editor .wpex-workspace {
@@ -103,10 +150,13 @@
 	margin: 0;
 }
 
-.wpex-editor .wpex-source-toolbar {
+.wpex-editor .wpex-sidebar-tools {
 	padding: var(--wpex-space);
-	background: var(--wpex-canvas);
-	border-bottom: 1px solid var(--wpex-border);
+}
+
+.wpex-editor .wpex-toolbar-actions {
+	flex-direction: column;
+	align-items: start;
 }
 
 .wpex-editor .wpex-file-input {
@@ -235,8 +285,18 @@
 
 @media (min-width: 1000px) {
 
-	.wpex-editor .wpex-editor-layout:has(.wpex-editor-sidebar) {
+	.wpex-editor .wpex-editor-layout {
 		grid-template-columns: minmax(0, 1fr) 280px;
+		grid-template-areas: "canvas sidebar";
+	}
+
+	.wpex-editor .wpex-editor-canvas {
+		grid-area: canvas;
+	}
+
+	.wpex-editor .wpex-editor-sidebar {
+		grid-area: sidebar;
+		border-inline-start: 1px solid var(--wpex-border);
 	}
 }
 
