@@ -11,9 +11,7 @@
 }
 
 .wpex-editor .wpex-page-header,
-.wpex-editor .wpex-workspace-header,
 .wpex-editor .wpex-workspace-actions,
-.wpex-editor .wpex-publication,
 .wpex-editor .wpex-toolbar-actions {
 	display: flex;
 	align-items: center;
@@ -21,27 +19,56 @@
 	gap: 8px 16px;
 }
 
+.wpex-editor.wrap {
+	margin: 0 0 0 -20px;
+}
+
 .wpex-editor .wpex-page-header {
-	position: relative;
-	margin-bottom: var(--wpex-space);
-}
-
-.wpex-editor .wpex-workspace,
-.wpex-editor .wpex-workspace-header {
+	position: sticky;
+	top: 32px;
+	z-index: 10;
+	min-height: 60px;
+	padding: 0 var(--wpex-space);
 	background: var(--wpex-surface);
-	border: 1px solid var(--wpex-border);
-	min-width: 0;
+	border-bottom: 1px solid var(--wpex-border);
 }
 
-.wpex-editor .wpex-workspace-header,
-.wpex-editor .wpex-source-toolbar {
+.wpex-editor .wpex-page-header h1 {
+	padding: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.wpex-editor .wpex-workspace-actions {
+	margin-inline-start: auto;
+}
+
+.wpex-editor .wpex-editor-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	background: var(--wpex-canvas);
+}
+
+.wpex-editor .wpex-editor-canvas {
+	min-width: 0;
 	padding: var(--wpex-space);
 }
 
-.wpex-editor .wpex-workspace-header {
-	align-items: end;
-	justify-content: space-between;
-	border-bottom: 0;
+.wpex-editor .wpex-editor-sidebar {
+	min-width: 0;
+	background: var(--wpex-surface);
+}
+
+.wpex-editor .wpex-publication-history {
+	margin: 0;
+	padding-inline-start: 1.5em;
+	overflow-wrap: anywhere;
+}
+
+.wpex-editor .wpex-workspace {
+	background: var(--wpex-surface);
+	border: 1px solid var(--wpex-border);
+	min-width: 0;
 }
 
 .wpex-editor .wpex-pane-header h3 {
@@ -52,17 +79,7 @@
 }
 
 .wpex-editor .wpex-workspace-details {
-	flex: 1 1 220px;
-	min-width: 0;
-}
-
-.wpex-editor .wpex-publication {
-	flex-basis: 100%;
-	justify-content: end;
-}
-
-.wpex-editor .wpex-publication :is(#wpex-release-status, .wpex-description) {
-	margin: 0;
+	margin-bottom: var(--wpex-space);
 }
 
 .wpex-editor .wpex-description {
@@ -87,6 +104,7 @@
 }
 
 .wpex-editor .wpex-source-toolbar {
+	padding: var(--wpex-space);
 	background: var(--wpex-canvas);
 	border-bottom: 1px solid var(--wpex-border);
 }
@@ -198,14 +216,15 @@
 	white-space: normal;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 782px) {
 
-	.wpex-editor .wpex-page-header h1 {
-		flex-basis: 100%;
+	.wpex-editor.wrap {
+		margin-inline-start: -10px;
 	}
 
-	.wpex-editor .wpex-publication {
-		justify-content: start;
+	.wpex-editor .wpex-page-header {
+		position: static;
+		padding-block: 12px;
 	}
 
 	.wpex-editor #wpex-html {
@@ -214,7 +233,14 @@
 	}
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1000px) {
+
+	.wpex-editor .wpex-editor-layout:has(.wpex-editor-sidebar) {
+		grid-template-columns: minmax(0, 1fr) 280px;
+	}
+}
+
+@media (min-width: 1280px) {
 
 	.wpex-editor .wpex-editor-panes {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
