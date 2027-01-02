@@ -19,7 +19,7 @@
 				controls.dataset.scriptError
 			);
 			viewport.hidden = false;
-			status.textContent = controls.dataset.open;
+			status.textContent = '';
 		} catch {
 			status.textContent = controls.dataset.error;
 		}

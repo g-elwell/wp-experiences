@@ -56,6 +56,10 @@ try {
 	check( 'draft' === get_post_status( $draft_id ), 'F01-B01: definition stays private' );
 	check( $sample === $release['source'], 'F01-B06: source snapshot is canonical' );
 	check( \WPExperiences\publish_experience_release( $draft_id ) === $release_id, 'F01-B09: unchanged approval is idempotent' );
+	$entry = $release['history'][0];
+	check( $entry['published_at'] > 0 && $entry['published_at'] <= time(), 'F01-B09: publication records the time it went live' );
+	check( wp_is_post_revision( $entry['revision_id'] ) === $draft_id && get_metadata( 'post', $entry['revision_id'], '_wpex_source', true ) === $sample, 'F01-B09: publication records the matching saved revision' );
+	check( \WPExperiences\get_experience_release( $draft_id ) === $release, 'F01-B09: repeated publication leaves history unchanged' );
 	$choice = array(
 		'id'    => $draft_id,
 		'title' => 'Release fixture',
@@ -78,6 +82,13 @@ try {
 	check( ! str_contains( $payload, '</script>' ) && ! str_contains( $html, 'Published source' ) && ! str_contains( $payload, 'Unpublished candidate' ) && ! str_contains( $payload, 'Forged attribute source' ), 'F01-B06: release delivery escapes script boundaries and omits candidate' );
 	check( $unavailable === $render( $other_id ), 'F03-B01: no fallback to arbitrary candidate' );
 	wp_set_current_user( $admins[0]->ID );
+
+	$second_id = \WPExperiences\publish_experience_release( $draft_id );
+	$second    = \WPExperiences\get_experience_release( $draft_id );
+	check( is_string( $second_id ) && $second_id !== $release_id && null !== $second, 'F01-B09: publishing changed content creates a new release' );
+	check( array_column( $second['history'], 'title' ) === array( 'Release fixture', 'Candidate changed' ), 'F01-B09: history keeps both published versions' );
+	wp_delete_post_revision( $second['history'][1]['revision_id'] );
+	check( \WPExperiences\get_experience_release( $draft_id ) === $second, 'F01-B06: pruning a revision preserves the live snapshot and publication history' );
 
 	// Simulate a damaged snapshot; the renderer must not execute its contents.
 	$damaged           = $release;

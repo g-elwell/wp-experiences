@@ -24,12 +24,11 @@ test( 'F06-B01/F05-B01: create, reopen and edit HTML without executing it in the
 		await page.evaluate( () => window.__wpexExecuted )
 	).toBeUndefined();
 	await expect(
-		page.getByText( 'Previewing the HTML without saving your draft.', {
-			exact: true,
-		} )
+		page.locator( '#wpex-preview-viewport iframe' )
 	).toBeVisible();
+	await expect( page.locator( '#wpex-preview-status' ) ).toBeEmpty();
 
-	await page.getByRole( 'link', { name: 'All experiences' } ).click();
+	await page.goto( '/wp-admin/edit.php?post_type=wpex_experience' );
 	await expect( page ).toHaveURL( /edit.php\?post_type=wpex_experience$/ );
 	await page
 		.getByRole( 'link', { name: title, exact: true } )
@@ -346,7 +345,7 @@ test( 'F06-B01: the native list opens the editor and autosaved HTML can be recov
 	await expect( status ).toHaveText( 'Autosaved.', { timeout: 30000 } );
 	await expect( page ).toHaveURL( /experience_id=\d+/ );
 
-	await page.getByRole( 'link', { name: 'All experiences' } ).click();
+	await page.goto( '/wp-admin/edit.php?post_type=wpex_experience' );
 	const row = page.getByRole( 'row' ).filter( { hasText: title } );
 	await expect(
 		row.getByText( 'Not published', { exact: true } )

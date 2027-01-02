@@ -30,7 +30,7 @@ function bundled_calculator_source(): string {
  * snapshot fails closed.
  *
  * @param int $post_id Experience ID.
- * @return array{id:string,title:string,source:string}|null
+ * @return array{id:string,title:string,source:string,history:list<array{title:string,revision_id:int,published_at:int}>}|null
  */
 function get_experience_release( int $post_id ): ?array {
 	if ( 'wpex_experience' !== get_post_type( $post_id ) || 'draft' !== get_post_status( $post_id ) ) {
@@ -46,10 +46,26 @@ function get_experience_release( int $post_id ): ?array {
 		return null;
 	}
 
+	$history = array();
+	foreach ( is_array( $release['history'] ?? null ) ? $release['history'] : array() as $entry ) {
+		if ( is_array( $entry )
+			&& is_string( $entry['title'] ?? null )
+			&& is_int( $entry['revision_id'] ?? null )
+			&& is_int( $entry['published_at'] ?? null )
+			&& $entry['published_at'] > 0 ) {
+			$history[] = array(
+				'title'        => $entry['title'],
+				'revision_id'  => $entry['revision_id'],
+				'published_at' => $entry['published_at'],
+			);
+		}
+	}
+
 	return array(
-		'id'     => $release['id'],
-		'title'  => $release['title'],
-		'source' => $release['source'],
+		'id'      => $release['id'],
+		'title'   => $release['title'],
+		'source'  => $release['source'],
+		'history' => $history,
 	);
 }
 
@@ -75,10 +91,27 @@ function publish_experience_release( int $post_id ): string|\WP_Error {
 		return $previous['id'];
 	}
 
-	$release = array(
-		'id'     => wp_generate_uuid4(),
-		'title'  => $title,
-		'source' => $source,
+	$revision_id = 0;
+	foreach ( wp_get_post_revisions( $post_id ) as $revision ) {
+		if ( $revision instanceof \WP_Post && ! wp_is_post_autosave( $revision )
+			&& $revision->post_title === $title
+			&& get_metadata( 'post', $revision->ID, '_wpex_source', true ) === $source ) {
+			$revision_id = $revision->ID;
+			break;
+		}
+	}
+
+	$history   = $previous['history'] ?? array();
+	$history[] = array(
+		'title'        => $title,
+		'revision_id'  => $revision_id,
+		'published_at' => time(),
+	);
+	$release   = array(
+		'id'      => wp_generate_uuid4(),
+		'title'   => $title,
+		'source'  => $source,
+		'history' => $history,
 	);
 	if ( false === update_post_meta( $post_id, '_wpex_release', wp_slash( $release ) ) ) {
 		return new \WP_Error( 'wpex_publish_failed', __( 'Could not publish the experience.', 'wp-experiences' ) );
